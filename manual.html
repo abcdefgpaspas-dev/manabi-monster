@@ -352,13 +352,13 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.82rem}
 <section class="ch" id="c7">
   <div class="chhead"><div class="num">7</div><h2>しんか — いちばん うれしい しゅんかん</h2></div>
   <div class="card">
-    <p>あいぼうは <b>Lv.8・Lv.18・Lv.30</b>で <b>しんか</b>する。<br>
+    <p>あいぼうは <b>Lv.10</b>と <b>Lv.20</b>で <b>しんか</b>する（ぜんぶで 3つの すがた）。<br>
       ぞくせいは そのままで、もっと つよい すがたに かわるよ。<br>
-      しんかした すがたは <b>シールちょうにも ふえる</b>！</p>
+      しんかした すがたは <b>シールちょうでも 見られる</b>！</p>
     <div class="shots">
       <figure class="shot"><img src="shots/grow-hot.png" alt="「からだが あつい…！」と でている がめん">
         <figcaption><b>きざし</b><br>「からだが あつい…！」が でたら あと すこし</figcaption></figure>
-      <figure class="shot"><img src="shots/evo.png" alt="しんかの がめん。メラニャンが メラキーに しんかした">
+      <figure class="shot"><img src="shots/evo.png" alt="しんかの がめん。バーンニャルスが インフェルレオガに しんかした">
         <figcaption><b>しんか！</b><br>がめんが ピカピカ 光って すがたが かわる</figcaption></figure>
     </div>
     <div class="note">
@@ -380,28 +380,22 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.82rem}
     <div class="road">
       <div class="stage">
         <span class="stage-no">1かいめ</span>
-        <b class="stage-lv">Lv.8</b>
-        <span>ベビー → こども</span>
-        <span class="stage-when">べんきょう やく 7かい<br>（1日 1かいなら <b>1しゅうかん</b>）</span>
-      </div>
-      <div class="stage">
-        <span class="stage-no">2かいめ</span>
-        <b class="stage-lv">Lv.18</b>
-        <span>こども → おとな</span>
-        <span class="stage-when">べんきょう やく 31かい<br>（1日 1かいなら <b>1かげつ</b>）</span>
+        <b class="stage-lv">Lv.10</b>
+        <span>だい1だんかい → <b>だい2しんか</b></span>
+        <span class="stage-when">べんきょう やく 11かい<br>（1日 1かいなら <b>2しゅうかん</b>くらい）</span>
       </div>
       <div class="stage last">
-        <span class="stage-no">3かいめ</span>
-        <b class="stage-lv">Lv.30</b>
-        <span>おとな → <b>でんせつ</b></span>
-        <span class="stage-when">べんきょう やく 82かい<br>（1日 1かいなら <b>3かげつ</b>）</span>
+        <span class="stage-no">2かいめ</span>
+        <b class="stage-lv">Lv.20</b>
+        <span>だい2しんか → <b>さいしゅう しんか</b></span>
+        <span class="stage-when">べんきょう やく 38かい<br>（1日 1かいなら <b>1かげつ ちょっと</b>）</span>
       </div>
     </div>
     <div class="note ok">
       <p><b>ここが おもしろいところ</b><br>
-        しんか したあとの すがたは、<span class="hl">そだてかたで かわる</span>んだ。<br>
-        さんすうを おおく とくか、かん字を おおく とくか、せいかいが おおいか、ほうっておいたか — それで なる すがたが ちがうよ。<br>
-        おねえちゃんと いもうとで、おなじ モンスターから べつの すがたに なるかも！</p>
+        300ぴき ぜんぶに、<span class="hl">しんかした すがたが 2つずつ</span> あるよ。<br>
+        シールちょうで モンスターを おすと、まだ 見ていない すがたは かげ（？？？）に なっている。<br>
+        あいぼうに して そだてると、その かげが ほんとうの すがたに かわるんだ。ぜんぶ 見られるかな？</p>
     </div>
   </div>
 </section>
@@ -483,7 +477,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.82rem}
     </ul>
     <h3>しんか しない</h3>
     <ul class="dots">
-      <li>レベルが たりているか 見てみよう（Lv.8・18・30）</li>
+      <li>レベルが たりているか 見てみよう（Lv.10・20）</li>
       <li><b>おなか ♥3・ごきげん ♥3・うんち 0</b>に なっているか たしかめて</li>
       <li>「からだが あつい…！」が でていたら、あとは おせわを するだけ！</li>
     </ul>
@@ -520,7 +514,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.82rem}
         <li><b>書き出し</b>：「いまの ぶんを 書き出す」で同じ形式のテキストが取り出せます。機種変更や別の端末へのコピーに使えます。</li>
       </ul>
     </li>
-    <li><b>しんかのペース</b>：しんかは意図的に遠くしてあります（Lv.8／18／30＋おせわの条件）。ペースを変えるときは <code>src/manabi-monster.html</code> の <code>EVO_LV</code> と <code>evoReady</code> の2か所です。</li>
+    <li><b>しんかのペース</b>：しんかは意図的に遠くしてあります（Lv.10／20＋おせわの条件）。ペースを変えるときは <code>src/manabi-monster.html</code> の <code>EVO_LV</code> と <code>evoReady</code> の2か所です。</li>
     <li><b>たいせん・ともだち交換</b>：インターネット版（GitHub Pages）でのみ使えます。同じURLのアプリを双方が開いている必要があります。</li>
   </ul>
   <div class="shots one">

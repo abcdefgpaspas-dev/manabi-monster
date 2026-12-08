@@ -163,6 +163,15 @@ button:disabled{opacity:.45;cursor:default}
 .stk .nm{font-weight:800;font-size:.8rem;line-height:1.2}
 .stk .st{font-size:.62rem;letter-spacing:1px;color:var(--rc)}
 .stk .sil{filter:brightness(0);opacity:.13}
+img.mon{display:block;object-fit:contain;-webkit-user-drag:none;user-select:none}
+.chain .sil img{filter:brightness(0);opacity:.18}
+.evob{position:absolute;left:4px;top:20px;font-size:.6rem;font-weight:900;background:#ffd43b;color:#5c3d00;border-radius:8px;padding:1px 5px}
+.evostage{position:relative;width:230px;height:230px;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:radial-gradient(circle,#fff6d6 0,#ffd66b 30%,#5b2a86 62%,#2b1b4a 100%)}
+.evostage img{position:relative;width:200px;height:200px;transition:transform .2s}
+.evostage img.white{filter:brightness(0) invert(1) drop-shadow(0 0 6px #ffd43b)}
+.evostage .rays{position:absolute;inset:-20px;border-radius:50%;background:repeating-conic-gradient(#ffffff55 0 8deg,transparent 8deg 22deg);animation:evspin 3s linear infinite;opacity:0;transition:opacity .4s}
+.evostage.go .rays{opacity:1}
+@keyframes evspin{to{transform:rotate(360deg)}}
 :root[data-theme="dark"] .stk .sil{filter:brightness(0) invert(1);opacity:.12}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .stk .sil{filter:brightness(0) invert(1);opacity:.12}}
 .stk .cnt{position:absolute;top:4px;right:4px;font-size:.7rem;font-weight:800;background:var(--ink);color:var(--card);border-radius:8px;padding:1px 6px;font-variant-numeric:tabular-nums}
@@ -761,8 +770,11 @@ const CRE=[
   ["ユニコーン","ホーン",4,"round",["uhorn","mane","wings"]],
 ].map(([n,s,tier,shape,parts])=>({n,s,tier,shape,parts}));
 // レア度：しゅるいの ランク ＋ めずらしい ぞくせい（ひかり・やみ・ほし）は +1
+// 300体の なまえ［第一段階, 第二進化, 第三進化］（No.1〜300 の じゅん）
+const NM=[["フレアミィ", "バーンニャルス", "インフェルレオガ"], ["ホノワフ", "バーンウルフ", "インフェルフェンリル"], ["カエンラビ", "バーンラビン", "インフェルラビロード"], ["チリピヨ", "バーンコッコ", "インフェルフェザー"], ["マグタート", "バーンタートル", "インフェルトータス"], ["ヒートフィン", "バーンフィン", "インフェルシャーク"], ["バーンベア", "バーンベアル", "インフェルグリズ"], ["ホムラコ", "バーンフォクス", "インフェルキュウビ"], ["イグニョロ", "バーンサーペ", "インフェルナーガ"], ["ボルケロ", "バーントード", "インフェルガマオウ"], ["ヒバチ", "バーンホーネ", "インフェルビークイン"], ["ヒノパピヨ", "バーンパピヨン", "インフェルフェアリス"], ["フレペン", "バーンペンギー", "インフェルエンペラー"], ["バーニモー", "バーンブル", "インフェルミノタウ"], ["ポカメリー", "バーンラム", "インフェルアリエス"], ["チリチュー", "バーンラット", "インフェルチュウオウ"], ["カエンキー", "バーンモンキ", "インフェルコング"], ["ヒダヌキ", "バーンポンタ", "インフェルブンブク"], ["コゲリス", "バーンスクワル", "インフェルナッツガード"], ["フレオウル", "バーンオウル", "インフェルミネルバ"], ["マグクラブ", "バーンクラブ", "インフェルキャンサー"], ["ネッタコ", "バーンオクト", "インフェルクラーケン"], ["ホノダケ", "バーンマッシュ", "インフェルキノオウ"], ["マグホエル", "バーンホエール", "インフェルホエロード"], ["ヒトダマン", "バーンゴースト", "インフェルファントム"], ["バーナロイド", "バーンメカ", "インフェルギガント"], ["マグプルン", "バーンジェル", "インフェルスライオウ"], ["イグニファント", "バーンエレファ", "インフェルマンモス"], ["ブレイズドラコ", "バーンドラグ", "インフェルドラグーン"], ["フェニコーン", "バーンペガサス", "インフェルアリコーン"], ["シズミャオ", "タイダニャルス", "マリーナレオガ"], ["マリワン", "タイダウルフ", "マリーナフェンリル"], ["ナミラビ", "タイダラビン", "マリーナラビロード"], ["アワピヨ", "タイダコッコ", "マリーナフェザー"], ["シェルタイド", "タイダタートル", "マリーナトータス"], ["ピチャギョ", "タイダフィン", "マリーナシャーク"], ["アクアベア", "タイダベアル", "マリーナグリズ"], ["ミナモコ", "タイダフォクス", "マリーナキュウビ"], ["ミズチ", "タイダサーペ", "マリーナナーガ"], ["アマケロ", "タイダトード", "マリーナガマオウ"], ["アワバチ", "タイダホーネ", "マリーナビークイン"], ["ナミチョ", "タイダパピヨン", "マリーナフェアリス"], ["ペンマリン", "タイダペンギー", "マリーナエンペラー"], ["ウミモー", "タイダブル", "マリーナミノタウ"], ["アワメリー", "タイダラム", "マリーナアリエス"], ["チャプチュー", "タイダラット", "マリーナチュウオウ"], ["ザブキー", "タイダモンキ", "マリーナコング"], ["カッパヌキ", "タイダポンタ", "マリーナブンブク"], ["アクアリス", "タイダスクワル", "マリーナナッツガード"], ["ミナオウル", "タイダオウル", "マリーナミネルバ"], ["シオクラブ", "タイダクラブ", "マリーナキャンサー"], ["ナミダコ", "タイダオクト", "マリーナクラーケン"], ["ツユダケ", "タイダマッシュ", "マリーナキノオウ"], ["タイダルホエル", "タイダホエール", "マリーナホエロード"], ["ウミボウズン", "タイダゴースト", "マリーナファントム"], ["ハイドロイド", "タイダメカ", "マリーナギガント"], ["シズプルン", "タイダジェル", "マリーナスライオウ"], ["スプラファント", "タイダエレファ", "マリーナマンモス"], ["リヴァイドラ", "タイダドラグ", "マリーナドラグーン"], ["マリンコーン", "タイダペガサス", "マリーナアリコーン"], ["リーフミィ", "フォレニャルス", "ユグドレオガ"], ["モリワン", "フォレウルフ", "ユグドフェンリル"], ["ハナラビ", "フォレラビン", "ユグドラビロード"], ["メブピヨ", "フォレコッコ", "ユグドフェザー"], ["モスタート", "フォレタートル", "ユグドトータス"], ["ハスギョ", "フォレフィン", "ユグドシャーク"], ["フォレベア", "フォレベアル", "ユグドグリズ"], ["ツタコン", "フォレフォクス", "ユグドキュウビ"], ["ツタニョロ", "フォレサーペ", "ユグドナーガ"], ["ハスケロ", "フォレトード", "ユグドガマオウ"], ["ミツバッチ", "フォレホーネ", "ユグドビークイン"], ["ハナパピヨ", "フォレパピヨン", "ユグドフェアリス"], ["リーフペン", "フォレペンギー", "ユグドエンペラー"], ["ハラッパモー", "フォレブル", "ユグドミノタウ"], ["ワタメリー", "フォレラム", "ユグドアリエス"], ["タネチュー", "フォレラット", "ユグドチュウオウ"], ["ジャングキー", "フォレモンキ", "ユグドコング"], ["ハッパヌキ", "フォレポンタ", "ユグドブンブク"], ["ドングリス", "フォレスクワル", "ユグドナッツガード"], ["モリオウル", "フォレオウル", "ユグドミネルバ"], ["コケクラブ", "フォレクラブ", "ユグドキャンサー"], ["ツタダコ", "フォレオクト", "ユグドクラーケン"], ["モリノコ", "フォレマッシュ", "ユグドキノオウ"], ["シゲホエル", "フォレホエール", "ユグドホエロード"], ["コダマン", "フォレゴースト", "ユグドファントム"], ["グリーナロイド", "フォレメカ", "ユグドギガント"], ["コケプルン", "フォレジェル", "ユグドスライオウ"], ["ジュカファント", "フォレエレファ", "ユグドマンモス"], ["フォレドラコ", "フォレドラグ", "ユグドドラグーン"], ["ブルームコーン", "フォレペガサス", "ユグドアリコーン"], ["ピリニャ", "ボルテニャルス", "ライジンレオガ"], ["ボルトワン", "ボルテウルフ", "ライジンフェンリル"], ["スパラビ", "ボルテラビン", "ライジンラビロード"], ["パチピヨ", "ボルテコッコ", "ライジンフェザー"], ["ボルタート", "ボルテタートル", "ライジントータス"], ["エレギョ", "ボルテフィン", "ライジンシャーク"], ["ライベア", "ボルテベアル", "ライジングリズ"], ["イナズマコン", "ボルテフォクス", "ライジンキュウビ"], ["ビリニョロ", "ボルテサーペ", "ライジンナーガ"], ["ゴロケロ", "ボルテトード", "ライジンガマオウ"], ["ビリバチ", "ボルテホーネ", "ライジンビークイン"], ["エレパピヨ", "ボルテパピヨン", "ライジンフェアリス"], ["ボルペン", "ボルテペンギー", "ライジンエンペラー"], ["ライモー", "ボルテブル", "ライジンミノタウ"], ["ビリメリー", "ボルテラム", "ライジンアリエス"], ["チャージュー", "ボルテラット", "ライジンチュウオウ"], ["サンダキー", "ボルテモンキ", "ライジンコング"], ["ゴロヌキ", "ボルテポンタ", "ライジンブンブク"], ["エレリス", "ボルテスクワル", "ライジンナッツガード"], ["ライオウル", "ボルテオウル", "ライジンミネルバ"], ["ボルクラブ", "ボルテクラブ", "ライジンキャンサー"], ["ビリダコ", "ボルテオクト", "ライジンクラーケン"], ["デンキノコ", "ボルテマッシュ", "ライジンキノオウ"], ["ライホエル", "ボルテホエール", "ライジンホエロード"], ["デンレイ", "ボルテゴースト", "ライジンファントム"], ["エレキロイド", "ボルテメカ", "ライジンギガント"], ["パチプルン", "ボルテジェル", "ライジンスライオウ"], ["サンダファント", "ボルテエレファ", "ライジンマンモス"], ["ライジンドラ", "ボルテドラグ", "ライジンドラグーン"], ["スパークコーン", "ボルテペガサス", "ライジンアリコーン"], ["ユキミィ", "フロスニャルス", "ブリザレオガ"], ["フロスワン", "フロスウルフ", "ブリザフェンリル"], ["スノラビ", "フロスラビン", "ブリザラビロード"], ["ユキピヨ", "フロスコッコ", "ブリザフェザー"], ["アイスタート", "フロスタートル", "ブリザトータス"], ["ツララギョ", "フロスフィン", "ブリザシャーク"], ["フロストベア", "フロスベアル", "ブリザグリズ"], ["ユキコン", "フロスフォクス", "ブリザキュウビ"], ["ツララニョロ", "フロスサーペ", "ブリザナーガ"], ["ヒエケロ", "フロストード", "ブリザガマオウ"], ["ユキバチ", "フロスホーネ", "ブリザビークイン"], ["スノパピヨ", "フロスパピヨン", "ブリザフェアリス"], ["ブリザペン", "フロスペンギー", "ブリザエンペラー"], ["コオリモー", "フロスブル", "ブリザミノタウ"], ["ユキメリー", "フロスラム", "ブリザアリエス"], ["ヒエチュー", "フロスラット", "ブリザチュウオウ"], ["スノキー", "フロスモンキ", "ブリザコング"], ["ユキヌキ", "フロスポンタ", "ブリザブンブク"], ["ツララリス", "フロススクワル", "ブリザナッツガード"], ["スノオウル", "フロスオウル", "ブリザミネルバ"], ["フロクラブ", "フロスクラブ", "ブリザキャンサー"], ["コオリダコ", "フロスオクト", "ブリザクラーケン"], ["シモダケ", "フロスマッシュ", "ブリザキノオウ"], ["オーロラホエル", "フロスホエール", "ブリザホエロード"], ["フブキン", "フロスゴースト", "ブリザファントム"], ["フリーズロイド", "フロスメカ", "ブリザギガント"], ["シャーベプル", "フロスジェル", "ブリザスライオウ"], ["コオリマンモ", "フロスエレファ", "ブリザマンモス"], ["ブリザドラコ", "フロスドラグ", "ブリザドラグーン"], ["クリスタコーン", "フロスペガサス", "ブリザアリコーン"], ["ゴロニャ", "ガイニャルス", "タイタレオガ"], ["ガンワン", "ガイウルフ", "タイタフェンリル"], ["ジェムラビ", "ガイラビン", "タイタラビロード"], ["イシピヨ", "ガイコッコ", "タイタフェザー"], ["ガンタート", "ガイタートル", "タイタトータス"], ["セキギョ", "ガイフィン", "タイタシャーク"], ["ゴツベア", "ガイベアル", "タイタグリズ"], ["ジェムコン", "ガイフォクス", "タイタキュウビ"], ["イワニョロ", "ガイサーペ", "タイタナーガ"], ["ゴツケロ", "ガイトード", "タイタガマオウ"], ["ガンバチ", "ガイホーネ", "タイタビークイン"], ["ジェムパピヨ", "ガイパピヨン", "タイタフェアリス"], ["ガンペン", "ガイペンギー", "タイタエンペラー"], ["ゴツモー", "ガイブル", "タイタミノタウ"], ["ガンメリー", "ガイラム", "タイタアリエス"], ["ゴロチュー", "ガイラット", "タイタチュウオウ"], ["イワキー", "ガイモンキ", "タイタコング"], ["イシヌキ", "ガイポンタ", "タイタブンブク"], ["ゴロリス", "ガイスクワル", "タイタナッツガード"], ["イシオウル", "ガイオウル", "タイタミネルバ"], ["ガンクラブ", "ガイクラブ", "タイタキャンサー"], ["イワダコ", "ガイオクト", "タイタクラーケン"], ["イシダケ", "ガイマッシュ", "タイタキノオウ"], ["ガンホエル", "ガイホエール", "タイタホエロード"], ["ハニワン", "ガイゴースト", "タイタファントム"], ["ストーンロイド", "ガイメカ", "タイタギガント"], ["ゴロプルン", "ガイジェル", "タイタスライオウ"], ["ガンファント", "ガイエレファ", "タイタマンモス"], ["ガイアドラコ", "ガイドラグ", "タイタドラグーン"], ["ダイヤコーン", "ガイペガサス", "タイタアリコーン"], ["カゼミィ", "ゲイルニャルス", "テンペレオガ"], ["ハヤテワン", "ゲイルウルフ", "テンペフェンリル"], ["ソララビ", "ゲイルラビン", "テンペラビロード"], ["フワピヨ", "ゲイルコッコ", "テンペフェザー"], ["ソラガメ", "ゲイルタートル", "テンペトータス"], ["トビギョ", "ゲイルフィン", "テンペシャーク"], ["エアベア", "ゲイルベアル", "テンペグリズ"], ["ツムジコン", "ゲイルフォクス", "テンペキュウビ"], ["ソラニョロ", "ゲイルサーペ", "テンペナーガ"], ["フワケロ", "ゲイルトード", "テンペガマオウ"], ["ハヤテバチ", "ゲイルホーネ", "テンペビークイン"], ["カゼパタ", "ゲイルパピヨン", "テンペフェアリス"], ["ソラペン", "ゲイルペンギー", "テンペエンペラー"], ["クモモー", "ゲイルブル", "テンペミノタウ"], ["フワメリー", "ゲイルラム", "テンペアリエス"], ["ムササチュー", "ゲイルラット", "テンペチュウオウ"], ["ゲイルキー", "ゲイルモンキ", "テンペコング"], ["フウヌキ", "ゲイルポンタ", "テンペブンブク"], ["モモンリス", "ゲイルスクワル", "テンペナッツガード"], ["フクカゼ", "ゲイルオウル", "テンペミネルバ"], ["ソラクラブ", "ゲイルクラブ", "テンペキャンサー"], ["タコアゲ", "ゲイルオクト", "テンペクラーケン"], ["ホウシダケ", "ゲイルマッシュ", "テンペキノオウ"], ["クモホエル", "ゲイルホエール", "テンペホエロード"], ["カゼボウズ", "ゲイルゴースト", "テンペファントム"], ["ジェットロイド", "ゲイルメカ", "テンペギガント"], ["フワプルン", "ゲイルジェル", "テンペスライオウ"], ["ソラファント", "ゲイルエレファ", "テンペマンモス"], ["テンペドラコ", "ゲイルドラグ", "テンペドラグーン"], ["ペガコーン", "ゲイルペガサス", "テンペアリコーン"], ["ルミミィ", "ルミナニャルス", "セイクリレオガ"], ["シャインワン", "ルミナウルフ", "セイクリフェンリル"], ["ルミラビ", "ルミナラビン", "セイクリラビロード"], ["キラピヨ", "ルミナコッコ", "セイクリフェザー"], ["ルミタート", "ルミナタートル", "セイクリトータス"], ["ホタルギョ", "ルミナフィン", "セイクリシャーク"], ["シャインベア", "ルミナベアル", "セイクリグリズ"], ["テンコ", "ルミナフォクス", "セイクリキュウビ"], ["ルミニョロ", "ルミナサーペ", "セイクリナーガ"], ["キラケロ", "ルミナトード", "セイクリガマオウ"], ["キラバチ", "ルミナホーネ", "セイクリビークイン"], ["ルミパピヨ", "ルミナパピヨン", "セイクリフェアリス"], ["キラペン", "ルミナペンギー", "セイクリエンペラー"], ["シャインモー", "ルミナブル", "セイクリミノタウ"], ["ヒカリメリー", "ルミナラム", "セイクリアリエス"], ["キラチュー", "ルミナラット", "セイクリチュウオウ"], ["コウキー", "ルミナモンキ", "セイクリコング"], ["キラヌキ", "ルミナポンタ", "セイクリブンブク"], ["ルミリス", "ルミナスクワル", "セイクリナッツガード"], ["セイントオウル", "ルミナオウル", "セイクリミネルバ"], ["キラクラブ", "ルミナクラブ", "セイクリキャンサー"], ["ルミダコ", "ルミナオクト", "セイクリクラーケン"], ["ヒカリダケ", "ルミナマッシュ", "セイクリキノオウ"], ["シャインホエル", "ルミナホエール", "セイクリホエロード"], ["ヒカリボー", "ルミナゴースト", "セイクリファントム"], ["ルミナロイド", "ルミナメカ", "セイクリギガント"], ["キラプルン", "ルミナジェル", "セイクリスライオウ"], ["セイントファント", "ルミナエレファ", "セイクリマンモス"], ["セイクリドラ", "ルミナドラグ", "セイクリドラグーン"], ["ルミナコーン", "ルミナペガサス", "セイクリアリコーン"], ["ヨミニャ", "シャドニャルス", "ノクスレオガ"], ["シャドワン", "シャドウルフ", "ノクスフェンリル"], ["ツキヨラビ", "シャドラビン", "ノクスラビロード"], ["ヨルピヨ", "シャドコッコ", "ノクスフェザー"], ["ヤミタート", "シャドタートル", "ノクストータス"], ["シンカイギョ", "シャドフィン", "ノクスシャーク"], ["ナイトベア", "シャドベアル", "ノクスグリズ"], ["カゲコン", "シャドフォクス", "ノクスキュウビ"], ["ヤミニョロ", "シャドサーペ", "ノクスナーガ"], ["ヨルケロ", "シャドトード", "ノクスガマオウ"], ["カゲバチ", "シャドホーネ", "ノクスビークイン"], ["ムーンパピヨ", "シャドパピヨン", "ノクスフェアリス"], ["シャドペン", "シャドペンギー", "ノクスエンペラー"], ["クロモー", "シャドブル", "ノクスミノタウ"], ["ユメメリー", "シャドラム", "ノクスアリエス"], ["カゲチュー", "シャドラット", "ノクスチュウオウ"], ["ヨミキー", "シャドモンキ", "ノクスコング"], ["カゲヌキ", "シャドポンタ", "ノクスブンブク"], ["ヨルリス", "シャドスクワル", "ノクスナッツガード"], ["ノクスオウル", "シャドオウル", "ノクスミネルバ"], ["カゲガニ", "シャドクラブ", "ノクスキャンサー"], ["スミダコ", "シャドオクト", "ノクスクラーケン"], ["ヤミダケ", "シャドマッシュ", "ノクスキノオウ"], ["シンカイホエル", "シャドホエール", "ノクスホエロード"], ["ヤミボー", "シャドゴースト", "ノクスファントム"], ["シャドロイド", "シャドメカ", "ノクスギガント"], ["ヤミプルン", "シャドジェル", "ノクススライオウ"], ["ノクスファント", "シャドエレファ", "ノクスマンモス"], ["ノクスドラコ", "シャドドラグ", "ノクスドラグーン"], ["ムーンコーン", "シャドペガサス", "ノクスアリコーン"], ["ステラミィ", "コスモニャルス", "ギャラクレオガ"], ["コスモワン", "コスモウルフ", "ギャラクフェンリル"], ["ツキラビ", "コスモラビン", "ギャラクラビロード"], ["ホシピヨ", "コスモコッコ", "ギャラクフェザー"], ["コスモタート", "コスモタートル", "ギャラクトータス"], ["ギャラギョ", "コスモフィン", "ギャラクシャーク"], ["ステラベア", "コスモベアル", "ギャラクグリズ"], ["ホシコン", "コスモフォクス", "ギャラクキュウビ"], ["ギャラニョロ", "コスモサーペ", "ギャラクナーガ"], ["コスモケロ", "コスモトード", "ギャラクガマオウ"], ["ホシバチ", "コスモホーネ", "ギャラクビークイン"], ["ステラパピヨ", "コスモパピヨン", "ギャラクフェアリス"], ["ギャラペン", "コスモペンギー", "ギャラクエンペラー"], ["ミルキーモー", "コスモブル", "ギャラクミノタウ"], ["ホシメリー", "コスモラム", "ギャラクアリエス"], ["コメチュー", "コスモラット", "ギャラクチュウオウ"], ["コスモキー", "コスモモンキ", "ギャラクコング"], ["ホシヌキ", "コスモポンタ", "ギャラクブンブク"], ["メテオリス", "コスモスクワル", "ギャラクナッツガード"], ["ステラオウル", "コスモオウル", "ギャラクミネルバ"], ["ホシクラブ", "コスモクラブ", "ギャラクキャンサー"], ["スターダコ", "コスモオクト", "ギャラククラーケン"], ["ホシダケ", "コスモマッシュ", "ギャラクキノオウ"], ["ギャラホエル", "コスモホエール", "ギャラクホエロード"], ["ホシボー", "コスモゴースト", "ギャラクファントム"], ["コスモロイド", "コスモメカ", "ギャラクギガント"], ["ステラプルン", "コスモジェル", "ギャラクスライオウ"], ["ギャラファント", "コスモエレファ", "ギャラクマンモス"], ["メテオドラコ", "コスモドラグ", "ギャラクドラグーン"], ["ステラコーン", "コスモペガサス", "ギャラクアリコーン"]];
 const MONS=[];
-ELEMS.forEach((E,el)=>CRE.forEach((C,c)=>MONS.push({no:el*30+c+1, el, c, name:E.p+C.s, rar:Math.min(5,C.tier+(E.rare?1:0))})));
+ELEMS.forEach((E,el)=>CRE.forEach((C,c)=>{ const no=el*30+c+1;
+  MONS.push({no, el, c, name:NM[no-1][0], names:NM[no-1], old:E.p+C.s, rar:Math.min(5,C.tier+(E.rare?1:0))}); }));
 const RAR=[null,{n:"ノーマル",v:"--r1"},{n:"レア",v:"--r2"},{n:"スーパーレア",v:"--r3"},{n:"ウルトラレア",v:"--r4"},{n:"げきレア",v:"--r5"}];
 const starTxt=r=>"★".repeat(r)+"☆".repeat(5-r);
 const rarChip=r=>`<span class="rar rar${r}">${starTxt(r)} ${RAR[r].n}</span>`;
@@ -795,7 +807,14 @@ function motif(el,x,y,s,D,A){
 const SPARK=(x,y,r,c)=>`<path d="M${x} ${y-r} L${x+r*.3} ${y-r*.3} L${x+r} ${y} L${x+r*.3} ${y+r*.3} L${x} ${y+r} L${x-r*.3} ${y+r*.3} L${x-r} ${y} L${x-r*.3} ${y-r*.3}Z" fill="${c}"/>`;
 
 let UID=0;
-function monSvg(no, size=96){
+// モンスターの絵。st=1〜3（しんかの だんかい）
+const IMGDIR=["img","img2","img3"];
+const monSrc=(no,st=1)=>`${IMGDIR[Math.max(1,Math.min(3,st))-1]}/${String(no).padStart(3,"0")}.webp`;
+function monSvg(no, size=96, st=1){
+  return `<img class="mon" src="${monSrc(no,st)}" width="${size}" height="${size}" alt="" loading="lazy" decoding="async" draggable="false">`;
+}
+// （むかしの 手がきSVG。いまは つかっていない）
+function oldMonSvg(no, size=96){
   const m=MONS[no-1], E=ELEMS[m.el], C=CRE[m.c], P=new Set(C.parts), id="m"+(++UID);
   const {cx,cy,rx,ry}=GEO[C.shape], top=cy-ry, bot=cy+ry;
   const B=E.body, L=E.belly, D=E.dark, A=E.acc;
@@ -916,6 +935,18 @@ save.users=save.users||{};
     save.users[g]={coins: old ? 10+(old.lv||1)*2 : 5, dex:{}, seen:{}, correct:0, pulls:0, daily:""};
   }
 });
+// むかしの しんか（べつの しゅるいに かわる）で そだてた あいぼうを、3だんかい しんかに なおす
+[5,3].forEach(g=>{ const u=save.users[g];
+  const fix=p=>{ if (!p || !p.chain) return;
+    if (p.chain.some(n=>n!==p.no) || p.chain.length>3){
+      const st=Math.min(3,p.chain.length), mon=MONS[p.no-1];
+      if (p.name===mon.old || MONS.some(x=>x.old===p.name)) p.name=mon.names[st-1];
+      p.chain=Array(st).fill(p.no);
+      if (st>1){ u.evo=u.evo||{}; u.evo[p.no]=Math.max(u.evo[p.no]||1,st); }
+    } else if (MONS.some(x=>x.old===p.name)) p.name=MONS[p.no-1].names[p.chain.length-1];
+  };
+  fix(u.pal); Object.values(u.pals||{}).forEach(fix);
+});
 persist();
 let cur=5;
 const U=()=>save.users[cur];
@@ -932,12 +963,12 @@ function overlay(html){ $("ovPanel").innerHTML=html; $("ov").hidden=false; $("ov
 function closeOv(){ $("ov").hidden=true; }
 
 // シール1まいの HTML
-function stkHTML(no,{count=null,isNew=false,size=72,tag="div",attrs="",showCount=true,delay=null,cls=""}={}){
+function stkHTML(no,{count=null,isNew=false,size=72,tag="div",attrs="",showCount=true,delay=null,cls="",st=1}={}){
   const m=MONS[no-1], got=count===null?true:count>0;
   return `<${tag} class="stk got r${m.rar} ${cls}" style="--rc:var(${RAR[m.rar].v})${delay!==null?`;animation-delay:${delay}s`:""}" ${attrs}>
     ${isNew?'<span class="new">NEW!</span>':""}
     ${showCount&&count!==null?`<span class="cnt ${count?"":"zero"}">×${count}</span>`:""}
-    <span class="no">${noTxt(no)}</span>${monSvg(no,size)}
+    <span class="no">${noTxt(no)}</span>${monSvg(no,size)}${st>1?`<span class="evob">しんか${"★".repeat(st-1)}</span>`:""}
     <span class="nm">${m.name}</span><span class="st">${starTxt(m.rar)}</span></${tag}>`;
 }
 
@@ -968,7 +999,7 @@ function renderHome(){
   $("bookSub").textContent=`${n} / ${MONS.length} しゅるい`;
   const m=u.pal;                                  // あいぼうの ようす（ホームにも 出す）
   if (m) decay(m);
-  $("icGrow").innerHTML=monSvg(m?m.no:29,56);
+  $("icGrow").innerHTML=monSvg(m?m.no:29,56,m?stOf(m):3);
   $("growSub").innerHTML = m ? `${esc(m.name)} Lv.${m.lv}${evoDue(m)?'・<b style="color:var(--bad)">しんかしそう…！</b>':m.hunger===0?"・おなか ペコペコ":m.poop>=2?"・そうじして！":m.happy===0?"・つまらないよ":""}`
     : "あいぼうを えらんで いっしょに そだてよう";
   refreshCoins();
@@ -1058,7 +1089,7 @@ function endStudy(){
     overlay(`<h2>${perfect?"パーフェクト！":`${okN} / ${STUDY_N} せいかい`}</h2>
       <span class="coin" style="font-size:1.4rem;padding:8px 18px 8px 10px"><i style="width:30px;height:30px"></i>+${S.earned}</span>
       ${perfect?'<p style="margin:0;font-weight:800;color:var(--good)">ぜんもん せいかい ボーナス +2コイン</p>':""}
-      ${m?`<div class="prow" style="width:100%;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 10px">${monSvg(m.no,56)}
+      ${m?`<div class="prow" style="width:100%;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 10px">${monSvg(m.no,56,stOf(m))}
         <div style="flex:1"><span style="font-weight:800">${esc(m.name)} +${S.exp} EXP</span>
         <span class="carestats">${lvTxt(S.lv0,m)}　つぎのLvまで あと ${needExp(m.lv)-m.exp}</span>
         <div class="expbar"><i style="width:${(m.exp/needExp(m.lv)*100).toFixed(0)}%"></i></div></div></div>
@@ -1163,13 +1194,15 @@ function renderBook(){
   $("bTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ bookEl=+b.dataset.el; renderBook(); });
   $("book").innerHTML=MONS.filter(m=>m.el===bookEl).map(m=>{
     if (!u.seen[m.no]) return `<div class="stk" style="--rc:var(${RAR[m.rar].v})"><span class="no">${noTxt(m.no)}</span><span class="sil">${monSvg(m.no,72)}</span><span class="nm muted">？？？</span><span class="st">${starTxt(m.rar)}</span></div>`;
-    return stkHTML(m.no,{count:u.dex[m.no]||0,tag:"button",attrs:`data-no="${m.no}"`});
+    return stkHTML(m.no,{count:u.dex[m.no]||0,tag:"button",attrs:`data-no="${m.no}"`,st:(u.evo||{})[m.no]||1});
   }).join("");
   $("book").querySelectorAll("button[data-no]").forEach(b=>b.onclick=()=>showDetail(+b.dataset.no));
 }
 function showDetail(no){
-  const m=MONS[no-1], c=U().dex[no]||0;
-  overlay(`<div class="bigstk">${monSvg(no,170)}<span class="muted" style="font-weight:800">${noTxt(no)}・${ELEMS[m.el].n}の ${CRE[m.c].n}</span><span class="nm">${m.name}</span>${rarChip(m.rar)}</div>
+  const m=MONS[no-1], c=U().dex[no]||0, top=(U().evo||{})[no]||1;
+  overlay(`<div class="bigstk">${monSvg(no,170,top)}<span class="muted" style="font-weight:800">${noTxt(no)}・${ELEMS[m.el].n}の ${CRE[m.c].n}</span><span class="nm">${m.names[top-1]}</span>${rarChip(m.rar)}</div>
+    <div class="chain" style="width:100%">${[1,2,3].map(st=>st<=top?`<span>${monSvg(no,52,st)}<small>${m.names[st-1]}</small></span>`:`<span class="sil">${monSvg(no,52,st)}<small>？？？</small></span>`).join("<b>→</b>")}</div>
+    ${top<3?'<p class="muted" style="margin:0;font-size:.8rem">あいぼうに して そだてると しんかした すがたが みられるよ</p>':""}
     <p style="margin:0;font-weight:800">${c?`もっている かず ×${c}`:"いまは もっていない（こうかんで あげたよ）"}</p>
     <button class="ghost" id="dClose">とじる</button>`);
   $("dClose").onclick=closeOv;
@@ -1318,18 +1351,20 @@ function applyOnline(r){
 // ===================== そだてる（あいぼう） =====================
 // シールちょうの モンスター 1ぴきを「あいぼう」にして そだてる。
 // ・べんきょうの こたえで けいけんち（コインとは べつに もらえる）
-// ・Lv.8／18／30 で しんか＝おなじ ぞくせいの まま、しゅるいの ランクが 1つ あがる
-// ・しんかした すがたの シールも シールちょうに ふえる
+// ・Lv.10 で だい2しんか、Lv.20 で さいしゅう しんか（おなじ モンスターの 絵が img → img2 → img3 に かわる）
+// ・しんかした すがたは シールちょうの くわしい がめんで みられる（save.users[g].evo[no]＝とどいた だんかい）
 //
 // 【しんかを かんたんには させない】
 // レベルが とどいても それだけでは しんかしない。おなか3いじょう・ごきげん3いじょう・うんち0
 // ＝「ちゃんと おせわ できている」ことが じょうけん。とどいた あとは からだが あつくなって
 // しらせてくれるので、ごはんや そうじを して あげると しんかする。
 // めやす（べんきょう1かい＝5もんで だいたい 60EXP）：
-//   Lv.8  … 7かいぐらい（1週間）   Lv.18 … 31かいぐらい（1か月）   Lv.30 … 82かいぐらい（3か月）
+//   Lv.10 … 11かいぐらい（1〜2週間）   Lv.20 … 38かいぐらい（1か月ちょっと）
 const TICK=4*3600e3;                      // 4じかんごとに おなか・ごきげんが へる
-const EVO_LV=[8,18,30];                   // この レベルで しんか（かんたんに とどかない ように した）
-const STAGE_N=["ベビー","こども","おとな","でんせつ"];   // ランク1〜4の よびかた
+const EVO_LV=[10,20];                     // Lv.10で だい2しんか、Lv.20で さいしゅう しんか
+const STAGE_N=["だい1だんかい","だい2しんか","さいしゅう しんか"];   // しんかの だんかい
+const stOf=m=>Math.min(3,(m&&m.chain?m.chain.length:1));   // あいぼうの いまの だんかい（1〜3）
+const stName=(no,st)=>MONS[no-1].names[st-1];
 const needExp=lv=>20+lv*10;
 const pips=v=>"♥".repeat(v)+"♡".repeat(4-v);
 const lvTxt=(lv0,m)=>lv0===m.lv ? `Lv.${m.lv}` : `Lv.${lv0} → Lv.${m.lv}`;
@@ -1363,10 +1398,11 @@ const nextEvoLv=m=>EVO_LV[m.chain.length-1]||0;
 function applyEvo(m,u){
   const out=[];
   if (!evoReady(m)) return out;            // げんきが ないと しんかできない
-  while (evoDue(m)){
-    const nx=nextNo(m); if (!nx) break;
-    if (m.name===MONS[m.no-1].name) m.name=MONS[nx-1].name;   // なまえを つけていなければ しゅるいの なまえも かわる
-    m.no=nx; m.chain.push(nx); addMon(u,nx); out.push(nx);
+  while (evoDue(m) && m.chain.length<3){
+    const st=m.chain.length;                 // いまの だんかい
+    if (m.name===stName(m.no,st)) m.name=stName(m.no,st+1);   // なまえを つけていなければ しんかごの なまえに
+    m.chain.push(m.no); out.push(st+1);
+    u.evo=u.evo||{}; u.evo[m.no]=Math.max(u.evo[m.no]||1,st+1);   // シールちょうで しんかした すがたが みられる
   }
   return out;
 }
@@ -1394,8 +1430,8 @@ function decay(m){
 // ---- ドット絵エンジン：モンスターの SVGを 小さく かいて 液晶の3色に へらす ----
 const LCDC={bg:"#b4c0a0", mid:"#6b7a5a", dark:"#28301f"};
 const spCache={};
-function sprite(no,size=32){
-  const key=no+"|"+size;
+function sprite(no,size=32,st=1){
+  const key=no+"|"+size+"|"+st;
   if (spCache[key]) return spCache[key];
   return spCache[key]=new Promise(res=>{
     const img=new Image();
@@ -1413,7 +1449,7 @@ function sprite(no,size=32){
       }catch(e){ res({size,img}); }                      // へらせない ブラウザでは そのまま かく
     };
     img.onerror=()=>res(null);
-    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(monSvg(no,120));
+    img.src=monSrc(no,st);
   });
 }
 function drawSp(ctx,sp,x0,y0,{flip=false,inv=false,fall=0}={}){
@@ -1448,30 +1484,30 @@ function renderGrow(){
 }
 function stageRow(t){ return `<div class="stagerow">${STAGE_N.map((s,i)=>`<span class="${i+1<t?"on":i+1===t?"now":""}">${s}</span>`).join("")}</div>`; }
 function growHome(){
-  const u=U(), m=u.pal, mon=MONS[m.no-1], t=tierOf(m.no), nx=nextEvoLv(m);
+  const u=U(), m=u.pal, mon=MONS[m.no-1], t=stOf(m), nx=nextEvoLv(m);
   $("device").className="device p"+cur;
   $("dName").textContent=m.name; $("dLv").textContent="Lv."+m.lv;
   $("mHunger").textContent=pips(m.hunger); $("mHappy").textContent=pips(m.happy);
   $("mExp").style.width=(m.exp/needExp(m.lv)*100)+"%";
   const acc=m.tries?Math.round(m.ok/m.tries*100):0;
   $("partner").innerHTML=`
-    <div class="prow">${monSvg(m.no,84)}
+    <div class="prow">${monSvg(m.no,84,t)}
       <div><span class="pname">${esc(m.name)}</span>
-      <span style="font-weight:800;font-size:.85rem">${mon.name}（${ELEMS[mon.el].n}の ${CRE[mon.c].n}）</span>${rarChip(mon.rar)}
+      <span style="font-weight:800;font-size:.85rem">${stName(m.no,t)}（${ELEMS[mon.el].n}の ${CRE[mon.c].n}）</span>${rarChip(mon.rar)}
       <span class="carestats">${STAGE_N[t-1]} ・ せいかい ${m.ok}もん（${acc}%）・ けいさん ${m.calc} ・ かんじ ${m.kanji}</span></div></div>
     ${stageRow(t)}
     <div class="muted" style="font-size:.85rem;font-weight:700">${
       evoDue(m) ? `<span style="color:var(--bad)">からだが あつい…！ <b>しんかの じゅんびが できてるよ</b><br>ごはん・あそぶ・そうじで おなか♥3・ごきげん♥3・うんち0に してあげよう</span>`
-      : t>=4 ? "もう いちばん つよい すがた！ レベルを あげて もっと つよくしよう"
-      : nx ? `${nx-m.lv<=1?"もうすぐ しんか…！ ":""}<b>Lv.${nx}</b>で しんか！ あと <b>${expTo(m,nx)} EXP</b>（のこり ${nx-m.lv} レベル）。そだてかたで なる すがたが かわるよ`
+      : t>=3 ? "さいしゅう しんか！ もう いちばん つよい すがた。レベルを あげて もっと つよくしよう"
+      : nx ? `${nx-m.lv<=1?"もうすぐ しんか…！ ":""}<b>Lv.${nx}</b>で しんか！ あと <b>${expTo(m,nx)} EXP</b>（のこり ${nx-m.lv} レベル）`
       : "べんきょうで けいけんちを あつめよう"}</div>
-    ${m.chain.length>1?`<div class="chain">${m.chain.map(no=>`<span>${monSvg(no,40)}<small>${MONS[no-1].name}</small></span>`).join("<b>→</b>")}</div>`:""}`;
+    <div class="chain">${[1,2,3].map(st=>st<=t?`<span>${monSvg(m.no,44,st)}<small>${stName(m.no,st)}</small></span>`:`<span class="sil">${monSvg(m.no,44,st)}<small>？？？</small></span>`).join("<b>→</b>")}</div>`;
   const online=!!fbReady();
   $("gVs").disabled=!online; $("gVsNote").hidden=online;
   changeArm=false; $("gChange").textContent="あいぼうを かえる"; $("gChange").classList.remove("danger");
   refreshSprite();
 }
-function refreshSprite(){ const m=U().pal; if (!m) return; sprite(m.no).then(sp=>{ lcdSp=sp; drawLcd(); }); }
+function refreshSprite(){ const m=U().pal; if (!m) return; sprite(m.no,32,stOf(m)).then(sp=>{ lcdSp=sp; drawLcd(); }); }
 function lcdSay(t){ gMsg=t; gMsgUntil=Date.now()+1800; drawLcd(); }
 function drawLcd(){
   const m=U().pal; if (!m || $("sGrow").hidden) return;
@@ -1549,11 +1585,11 @@ $("gChange").onclick=()=>{
 $("gRename").onclick=()=>{
   const m=U().pal;
   overlay(`<h3>なまえを かえる</h3>
-    ${monSvg(m.no,90)}
+    ${monSvg(m.no,90,stOf(m))}
     <input id="pName" class="nameinput" maxlength="8" value="${esc(m.name)}">
     <button class="btn main" id="pSave" style="width:100%">きめた！</button>
     <button class="ghost" id="pCancel">やめる</button>`);
-  $("pSave").onclick=()=>{ m.name=$("pName").value.trim()||MONS[m.no-1].name; persist(); closeOv(); growHome(); sWin(); };
+  $("pSave").onclick=()=>{ m.name=$("pName").value.trim()||stName(m.no,stOf(m)); persist(); closeOv(); growHome(); sWin(); };
   $("pCancel").onclick=closeOv;
 };
 
@@ -1567,39 +1603,49 @@ function evoAnim(canvasId, oldSp, newSp, done){
   },140);
 }
 function showEvo(m,fromNo,list,done){
-  const to=list[list.length-1], t=MONS[to-1];
-  const prev=m.chain[m.chain.length-2]||fromNo||m.chain[0];
-  const was=(m.name===t.name)?MONS[prev-1].name:m.name;   // なまえを つけていない ばあいは まえの しゅるいの なまえ
+  // list＝しんかした だんかい（例：[2] や [2,3]）。ほんものの 絵で しんかを みせる
+  const to=list[list.length-1], from=to-list.length, mon=MONS[m.no-1];
+  const was=(m.name===stName(m.no,to))?stName(m.no,from):m.name;   // なまえを つけていない ばあいは まえの なまえ
   overlay(`<h2>おや…？</h2>
-    <div class="lcd evo-lcd"><canvas id="evoLcd" width="64" height="40"></canvas></div>
+    <div class="evostage" id="evoSt"><div class="rays"></div><img id="evoImg" src="${monSrc(m.no,from)}" alt=""></div>
     <p id="evoMsg" style="margin:0;font-weight:800">${esc(was)}の ようすが…</p>
     <div id="evoBtns" hidden style="width:100%"></div>`);
-  Promise.all([sprite(prev),sprite(to)]).then(([a,b])=>evoAnim("evoLcd",a,b,()=>{
-    sWin(); lcdSp=b;
-    if (t.rar>=4) setTimeout(()=>beep([523,659,784,1046,1318],.12),500);
-    $("evoMsg").innerHTML=`${esc(was)}は 「${t.name}」に しんかした！<br>${rarChip(t.rar)}
-      <br><small class="muted">${STAGE_N[tierOf(to)-1]}に なった ・ シールちょうにも ふえたよ
-      <br>ここまで ${m.tries}もん がんばった ・ しんか ${m.chain.length-1}かいめ</small>`;
+  const im=$("evoImg"), pre=new Image(); pre.src=monSrc(m.no,to);
+  let k=0, d=420;
+  const step=()=>{
+    if (k===0) $("evoSt").classList.add("go");
+    if (k<10){                                 // 白く ひかりながら まえと あとが いれかわる（だんだん はやく）
+      im.classList.add("white"); im.src=monSrc(m.no,k%2?to:from); beep([300+k*70],.05,"sine");
+      k++; d=Math.max(90,d*.8); setTimeout(step,d); return;
+    }
+    im.classList.remove("white"); im.src=monSrc(m.no,to); im.style.transform="scale(1.12)";
+    setTimeout(()=>im.style.transform="",250);
+    sWin(); lcdSp=null;
+    setTimeout(()=>beep([523,659,784,1046,1318],.12),300);
+    $("evoMsg").innerHTML=`${esc(was)}は 「${stName(m.no,to)}」に しんかした！<br>${rarChip(mon.rar)}
+      <br><small class="muted">${STAGE_N[to-1]}に なった ・ こうげき力 アップ ・ シールちょうでも みられるよ
+      <br>ここまで ${m.tries}もん がんばった</small>`;
     $("evoBtns").innerHTML=`<button class="btn main" id="evoOk" style="width:100%">やったー！</button>`;
     $("evoBtns").hidden=false; $("evoOk").onclick=done;
-  }));
+  };
+  setTimeout(step,1300);
 }
 
 // ===================== たいせん（べつの スマホと つうしん） =====================
 // Firebase の rooms/ を つかう。へやを つくった ほうが h、はいった ほうが g。
 // こうげき＝自分の学年の 問題に せいかい。ダメージは レベルと レア度で きまる
 const VS_HP=60;
-const atkOf=m=>8+Math.floor(m.lv/3)+MONS[m.no-1].rar*2;
+const atkOf=m=>8+Math.floor(m.lv/3)+MONS[m.no-1].rar*2+(stOf(m)-1)*3;   // しんかするほど つよい
 const foeOf=r=>r==="h"?"g":"h";
 let O=null;
-function profileOf(){ const m=U().pal; return {name:m.name, kid:names()[cur], grade:cur, no:m.no, lv:m.lv, atk:atkOf(m)}; }
+function profileOf(){ const m=U().pal; return {name:m.name, kid:names()[cur], grade:cur, no:m.no, st:stOf(m), lv:m.lv, atk:atkOf(m)}; }
 function olView(id){ ["olLobby","olWait","olBattle"].forEach(x=>$(x).hidden = x!==id); }
 $("gVs").onclick=()=>{
   if (!fbReady()) return;
   const m=U().pal, mon=MONS[m.no-1];
   O={used:new Set()};
-  $("olMine").innerHTML=`<div class="prow">${monSvg(m.no,72)}
-    <div><span class="pname">${esc(m.name)}</span><span style="font-weight:800;font-size:.85rem">${mon.name} ・ Lv.${m.lv}</span>
+  $("olMine").innerHTML=`<div class="prow">${monSvg(m.no,72,stOf(m))}
+    <div><span class="pname">${esc(m.name)}</span><span style="font-weight:800;font-size:.85rem">${stName(m.no,stOf(m))} ・ Lv.${m.lv}</span>
     <span class="carestats">こうげき力 ${atkOf(m)} ・ ${names()[cur]}の もんだいで たたかうよ</span></div></div>`;
   $("olMsg").textContent=""; $("olCode").value="";
   olView("olLobby"); show("vs");
@@ -1662,7 +1708,7 @@ async function onRoom(r){
     if (me==="h"){ O.ref.onDisconnect().cancel(); O.ref.onDisconnect().update({hOff:true}); }
     beep([523,659,784]);
     O.sp={};
-    [O.sp.me,O.sp.foe]=await Promise.all([r[me].no,r[foe].no].map(no=>sprite(no,28)));
+    [O.sp.me,O.sp.foe]=await Promise.all([r[me],r[foe]].map(p=>sprite(p.no,28,p.st||1)));
     $("olN1").textContent=`${r[me].name}（${r[me].kid}）`; $("olN2").textContent=`${r[foe].name}（${r[foe].kid}）`;
     $("olN1").style.color=`var(--p${r[me].grade})`; $("olN2").style.color=`var(--p${r[foe].grade})`;
     $("olQLabel").textContent=""; $("olQText").textContent=""; $("olChoices").innerHTML=""; $("olFb").textContent="";
@@ -1741,7 +1787,7 @@ function endOnline(r){
   if (O.ref) O.ref.off();
   const result=()=>{
     overlay(`<h2>${win?"かち！":"まけちゃった…"}</h2>
-      <div class="bigstk">${monSvg(m.no,140)}<span class="nm">${esc(m.name)}</span></div>
+      <div class="bigstk">${monSvg(m.no,140,stOf(m))}<span class="nm">${esc(m.name)}</span></div>
       <p style="margin:0;font-weight:800">+${win?20:12} EXP　${lvTxt(lv0,m)}</p>
       <p style="margin:0" class="muted">あいて：${esc(foe.name)}（${esc(foe.kid)}）</p>
       <button class="btn main" id="olAgain" style="width:100%">もういちど たいせん</button>
