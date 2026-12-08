@@ -318,6 +318,7 @@ button.stk{font-weight:inherit;cursor:pointer}
   <div class="menu">
     <button class="mbtn study" id="goStudy"><span id="icStudy"></span><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px"><span class="disp">べんきょうする</span><small>5もん とくと コインが もらえる</small></span></button>
     <button class="mbtn" id="goGrow" style="grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px"><span id="icGrow"></span><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px"><span class="disp">そだてる</span><small id="growSub"></small></span></button>
+    <button class="mbtn" id="goVs" style="grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px"><span id="icVs" style="display:flex;flex-direction:row;align-items:center;gap:2px"></span><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px"><span class="disp">たいせん</span><small>べつの スマホと たたかおう</small></span></button>
     <button class="mbtn" id="goGacha"><span id="icGacha"></span><span class="disp">ガチャ</span><small>5コインで 1かい</small></button>
     <button class="mbtn" id="goBook"><span id="icBook"></span><span class="disp">シールちょう</span><small id="bookSub"></small></button>
     <button class="mbtn" id="goTrade" style="grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px"><span id="icTrade"></span><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px"><span class="disp">こうかん</span><small>ダブった シールを こうかんしよう</small></span></button>
@@ -1138,7 +1139,7 @@ let timer=null;
 
 $("heroMons").innerHTML=monSvg(1,64)+monSvg(299,84)+monSvg(62,64);
 $("icStudy").innerHTML=`<span class="coin" style="font-size:1.1rem;padding:8px 14px 8px 8px"><i style="width:28px;height:28px"></i>+</span>`;
-$("icGacha").innerHTML=monSvg(124,60); $("icBook").innerHTML=monSvg(183,60); $("icTrade").innerHTML=monSvg(36,48)+monSvg(67,48);
+$("icVs").innerHTML=monSvg(29,48,3)+'<b class="disp" style="font-size:1.1rem">VS</b>'+monSvg(66,48,3); $("icGacha").innerHTML=monSvg(124,60); $("icBook").innerHTML=monSvg(183,60); $("icTrade").innerHTML=monSvg(36,48)+monSvg(67,48);
 
 function renderTitle(){
   const n=names();
@@ -1166,6 +1167,11 @@ $("goGrow").onclick=()=>{ SE.tap(); show("grow"); };
 $("goGacha").onclick=()=>{ SE.tap(); show("gacha"); };
 $("goBook").onclick=()=>{ SE.tap(); show("book"); };
 $("goTrade").onclick=()=>{ SE.tap(); openTrade(); };
+// たいせん：あいぼうが いれば すぐ たいせん画面へ。いなければ そだてる画面で えらんでもらう
+$("goVs").onclick=()=>{ SE.tap();
+  if (!U().pal){ show("grow"); return; }
+  if (!fbReady()){ show("grow"); return; }
+  $("gVs").onclick(); };
 // 音の オン／オフ（この端末に おぼえておく）
 function updMute(){ $("muteBtn").textContent=muted()?"🔇 おと オフ":"🔊 おと オン"; }
 $("muteBtn").onclick=()=>{ try{ localStorage.setItem("mm-mute",muted()?"0":"1"); }catch(e){} updMute(); SE.tap(); };
