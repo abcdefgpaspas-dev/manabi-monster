@@ -312,7 +312,7 @@ button.stk{font-weight:inherit;cursor:pointer}
 
 <!-- ===== ホーム ===== -->
 <section id="sHome" hidden><div class="wrap">
-  <div class="hhead"><button class="ghost" data-go="title">← もどる</button><span class="coin" id="hCoin"></span></div>
+  <div class="hhead"><button class="ghost" data-go="title">← もどる</button><button class="ghost" id="muteBtn" style="margin-left:auto;margin-right:8px"></button><span class="coin" id="hCoin"></span></div>
   <div class="hname" id="hName"></div>
   <div class="prog"><span id="hProgTxt"></span><div class="bar"><i id="hProg"></i></div></div>
   <div class="menu">
@@ -515,18 +515,76 @@ function makeChoices(ans, wrongs, filler){
 }
 
 // ===================== 効果音（タップ後に鳴る） =====================
-let actx=null;
-function beep(freqs, dur=0.12, type="triangle"){
+// 音のファイルは つかわず、Web Audio で その場で 音を 作る（通信なし・すぐ鳴る）
+let actx=null, master=null, echo=null;
+const muted=()=>{ try{ return localStorage.getItem("mm-mute")==="1"; }catch(e){ return false; } };
+function ac(){
+  if (muted()) return null;
   try{
-    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-    freqs.forEach((f,i)=>{
-      const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+i*dur;
-      o.type=type; o.frequency.value=f; g.gain.setValueAtTime(.18,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
-      o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur);
-    });
-  }catch(e){}
+    if (!actx){
+      actx=new (window.AudioContext||window.webkitAudioContext)();
+      master=actx.createGain(); master.gain.value=.9; master.connect(actx.destination);
+      // キラキラ音用の かるい エコー
+      echo=actx.createDelay(); echo.delayTime.value=.13;
+      const fb=actx.createGain(), wet=actx.createGain(); fb.gain.value=.32; wet.gain.value=.35;
+      echo.connect(fb).connect(echo); echo.connect(wet).connect(master);
+    }
+    if (actx.state==="suspended") actx.resume();
+    return actx;
+  }catch(e){ return null; }
 }
-const sOK=()=>beep([660,880,1100]), sNG=()=>beep([300,200],.18,"square"), sWin=()=>beep([523,659,784,1046],.15);
+// 1音：f=高さ(Hz) at=何秒後 dur=長さ type=音色 v=音量 to=最後の高さ(スライド) fx=エコーにも送る
+function tone(f,at=0,dur=.12,type="triangle",v=.18,to=null,fx=false){
+  const c=ac(); if (!c) return;
+  const t=c.currentTime+at, o=c.createOscillator(), g=c.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,t); if (to) o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g); g.connect(master); if (fx) g.connect(echo); o.start(t); o.stop(t+dur+.02);
+}
+// ノイズ（ガラガラ・ドン などの 雑音系）
+function noise(at=0,dur=.1,v=.15,freq=1200,q=1,type="bandpass"){
+  const c=ac(); if (!c) return;
+  const t=c.currentTime+at, len=Math.max(1,Math.floor(c.sampleRate*dur)), buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+  for (let i=0;i<len;i++) d[i]=Math.random()*2-1;
+  const src=c.createBufferSource(), f=c.createBiquadFilter(), g=c.createGain();
+  src.buffer=buf; f.type=type; f.frequency.value=freq; f.Q.value=q;
+  g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(f).connect(g).connect(master); src.start(t); src.stop(t+dur);
+}
+// むかしの かんたん音（ほかの 場所で つかっている）
+function beep(freqs, dur=0.12, type="triangle"){ freqs.forEach((f,i)=>tone(f,i*dur,dur*1.1,type,.16)); }
+const N=k=>440*Math.pow(2,(k-9)/12);   // ドレミ：N(0)=ド(C4)
+const SE={
+  tap:   ()=>tone(880,0,.05,"sine",.12,1320),
+  ok:    (combo=1)=>{ const up=Math.min(combo-1,6); [0,4,7,12].forEach((k,i)=>tone(N(12+k+up),i*.06,.16,"triangle",.17,null,true)); },
+  ng:    ()=>{ tone(330,0,.16,"square",.08,250); tone(247,.16,.28,"square",.08,180); },
+  coin:  (at=0)=>{ tone(1568,at,.07,"square",.07); tone(2093,at+.07,.25,"square",.07,null,true); },
+  win:   ()=>[0,4,7,12,7,12].forEach((k,i)=>tone(N(12+k),i*.1,i===5?.45:.14,"triangle",.17,null,true)),
+  sparkle:(at=0,n=8)=>{ for(let i=0;i<n;i++) tone(N(24+[0,4,7,11,12,16,19,24][i%8]),at+i*.045,.18,"sine",.08,null,true); },
+  // ガチャ
+  insert:(n=1)=>{ for(let i=0;i<Math.min(n,4);i++) SE.coin(i*.09); noise(.32,.05,.12,3000,4); },
+  crank: ()=>{ for(let i=0;i<9;i++){ noise(.35+i*.06,.025,.22,2400,8); tone(180+i*12,.35+i*.06,.03,"square",.05); } },
+  rumble:()=>{ for(let i=0;i<10;i++) noise(.4+i*.05+Math.random()*.02,.05,.10,500+Math.random()*900,3); },
+  drop:  (at=0)=>{ tone(220,at,.14,"sine",.25,70); noise(at,.06,.15,900,2); tone(180,at+.18,.08,"sine",.12,80); },
+  tease: (r)=>{ if (r>=4){ SE.sparkle(.1,r===5?16:8); if (r===5) tone(N(0),0,1.0,"sawtooth",.05,N(24)); } },
+  open:  ()=>{ noise(0,.08,.25,1800,1.2); tone(500,0,.12,"square",.07,1200); },
+  fan:   (r)=>{
+    if (r>=5){ // ウルトラレア：ドラム → ファンファーレ → キラキラ
+      for(let i=0;i<10;i++) noise(i*.035,.03,.18,250,1,"lowpass");
+      [[0,.4],[4,.4],[7,.4],[12,.4],[7,.4],[12,.4],[16,.4],[19,.9]].reduce((t,[k,d],i)=>{ tone(N(12+k),t,d*.9,"sawtooth",.07,null,true); tone(N(k),t,d*.9,"triangle",.12); return t+(i<6?.11:.2); },.38);
+      SE.sparkle(1.35,24);
+    } else if (r===4){
+      [[0],[4],[7],[12],[16]].forEach(([k],i)=>tone(N(12+k),i*.09,i===4?.5:.12,"sawtooth",.07,null,true));
+      [0,4,7].forEach(k=>tone(N(k),.36,.6,"triangle",.1)); SE.sparkle(.55,12);
+    } else if (r===3){ [0,4,7,12].forEach((k,i)=>tone(N(12+k),i*.08,i===3?.4:.12,"triangle",.16,null,true)); SE.sparkle(.35,6); }
+    else { [0,7,12].forEach((k,i)=>tone(N(12+k),i*.08,.14,"triangle",.15)); }
+  },
+  newOne:()=>[7,12,16].forEach((k,i)=>tone(N(19+k),i*.07,.16,"square",.06,null,true)),
+  dup:   ()=>{ tone(N(7),0,.1,"triangle",.12); tone(N(4),.1,.16,"triangle",.12); },
+  pop:   (at,i)=>tone(N(12+[0,2,4,5,7,9,11,12,14,16][i%10]),at,.1,"triangle",.12),
+  evoGo: ()=>{ tone(200,0,2.4,"sawtooth",.04,1600); noise(0,2.4,.04,3000,.7,"highpass"); },
+};
+const sOK=(c)=>SE.ok(c), sNG=()=>SE.ng(), sWin=()=>SE.win();
 
 
 // ===================== 問題生成：3年（東書3年2学期の単元に対応） =====================
@@ -1103,11 +1161,15 @@ function renderHome(){
     : "あいぼうを えらんで いっしょに そだてよう";
   refreshCoins();
 }
-$("goStudy").onclick=()=>{ beep([440]); startStudy(); };
-$("goGrow").onclick=()=>{ beep([440]); show("grow"); };
-$("goGacha").onclick=()=>{ beep([440]); show("gacha"); };
-$("goBook").onclick=()=>{ beep([440]); show("book"); };
-$("goTrade").onclick=()=>{ beep([440]); openTrade(); };
+$("goStudy").onclick=()=>{ SE.tap(); startStudy(); };
+$("goGrow").onclick=()=>{ SE.tap(); show("grow"); };
+$("goGacha").onclick=()=>{ SE.tap(); show("gacha"); };
+$("goBook").onclick=()=>{ SE.tap(); show("book"); };
+$("goTrade").onclick=()=>{ SE.tap(); openTrade(); };
+// 音の オン／オフ（この端末に おぼえておく）
+function updMute(){ $("muteBtn").textContent=muted()?"🔇 おと オフ":"🔊 おと オン"; }
+$("muteBtn").onclick=()=>{ try{ localStorage.setItem("mm-mute",muted()?"0":"1"); }catch(e){} updMute(); SE.tap(); };
+updMute();
 
 // ===================== けいさんスペース（タッチペン・ゆびで 書ける メモ） =====================
 // 算数の もんだいの ときだけ 出す。つぎの もんだいに いくと じどうで まっさらに なる
@@ -1172,7 +1234,8 @@ function answerS(c,btn){
   const ex = m ? palGain(m, ok, Date.now()-S.t0<8000, !!S.q.kanji) : 0;
   S.exp+=ex;
   const exTxt = ex ? `　${esc(m.name)} +${ex}EXP` : "";
-  if (ok){ sOK(); u.coins++; u.correct++; S.earned++; refreshCoins(true); $("sFb").className="feedback ok"; $("sFb").innerHTML="せいかい！ +1コイン"+exTxt; }
+  S.combo=ok?(S.combo||0)+1:0;
+  if (ok){ sOK(S.combo); SE.coin(.3); u.coins++; u.correct++; S.earned++; refreshCoins(true); $("sFb").className="feedback ok"; $("sFb").innerHTML="せいかい！ +1コイン"+exTxt; }
   else { sNG(); btn.classList.add("ng"); $("sFb").className="feedback ng"; $("sFb").innerHTML=`ざんねん… こたえは ${fmt(S.q.a)}`+exTxt; }
   persist(); S.res.push(ok); S.i++;
   timer=setTimeout(()=>S.i<STUDY_N?nextS():endStudy(), ok?1000:2200);
@@ -1242,7 +1305,7 @@ function pull(n){
   if (n===10 && !res.some(no=>MONS[no-1].rar>=3)) res[9]=drawOne(3);   // 10れんは スーパーレア以上 かくてい
   const items=res.map(no=>({no, isNew:addMon(u,no)}));
   persist(); refreshCoins(true);
-  $("caps").innerHTML=""; beep([392,440,494,523],.09);
+  $("caps").innerHTML=""; SE.insert(n); SE.crank(); SE.rumble();
   const h=$("handle"); h.classList.remove("turn"); void h.getBoundingClientRect(); h.classList.add("turn");
   const mc=$("machine"); mc.classList.remove("shake"); void mc.getBoundingClientRect(); mc.classList.add("shake");
   setTimeout(()=>{
@@ -1253,8 +1316,10 @@ function pull(n){
       b.style.animationDelay=(i*.08)+"s"; b.setAttribute("aria-label","カプセル");
       b.onclick=()=>openCaps(items,best);
       $("caps").appendChild(b);
+      SE.drop(i*.08);                                  // カプセルが ポトンと おちる
     });
-    beep([262,330],.1); $("tapHint").hidden=false;
+    SE.tease(best);                                    // レアが 入っていると キラキラ（ドキドキ）
+    $("tapHint").hidden=false;
   },900);
 }
 function openCaps(items,best){
@@ -1262,7 +1327,7 @@ function openCaps(items,best){
   $("tapHint").hidden=true;
   document.querySelectorAll(".cap").forEach(c=>c.classList.add("open"));
   if (best>=4){ const f=document.createElement("div"); f.className="flash"+(best===5?" rainbow":""); document.body.appendChild(f); setTimeout(()=>f.remove(),700); }
-  if (best===5) beep([523,659,784,1046,1318,1568],.13); else if (best>=4) beep([523,659,784,1046,1318],.11); else sWin();
+  SE.open(); setTimeout(()=>SE.fan(best),120);
   setTimeout(()=>{
     G_busy=false; updPull();
     if (items.length===1){
@@ -1278,6 +1343,8 @@ function openCaps(items,best){
         <button class="btn main" id="gAgain" style="width:100%" ${u.coins<COST?"disabled":""}>1かい まわす（5コイン）</button>
         <button class="ghost" id="gClose">とじる</button>`);
     }
+    if (items.length===1) setTimeout(()=>items[0].isNew?SE.newOne():SE.dup(), best>=5?1900:best===4?900:450);
+    else items.forEach((it,i)=>SE.pop(.05+i*.07,i));      // 10れん：1まいずつ ポン ポン
     $("gAgain").onclick=()=>{ closeOv(); pull(1); };
     $("gClose").onclick=()=>{ closeOv(); $("caps").innerHTML=""; };
   },380);
@@ -1712,7 +1779,7 @@ function showEvo(m,fromNo,list,done){
   const im=$("evoImg"), pre=new Image(); pre.src=monSrc(m.no,to);
   let k=0, d=420;
   const step=()=>{
-    if (k===0) $("evoSt").classList.add("go");
+    if (k===0){ $("evoSt").classList.add("go"); SE.evoGo(); }
     if (k<10){                                 // 白く ひかりながら まえと あとが いれかわる（だんだん はやく）
       im.classList.add("white"); im.src=monSrc(m.no,k%2?to:from); beep([300+k*70],.05,"sine");
       k++; d=Math.max(90,d*.8); setTimeout(step,d); return;
@@ -1720,7 +1787,7 @@ function showEvo(m,fromNo,list,done){
     im.classList.remove("white"); im.src=monSrc(m.no,to); im.style.transform="scale(1.12)";
     setTimeout(()=>im.style.transform="",250);
     sWin(); lcdSp=null;
-    setTimeout(()=>beep([523,659,784,1046,1318],.12),300);
+    setTimeout(()=>SE.fan(4),300);
     $("evoMsg").innerHTML=`${esc(was)}は 「${stName(m.no,to)}」に しんかした！<br>${rarChip(mon.rar)}
       <br><small class="muted">${STAGE_N[to-1]}に なった ・ こうげき力 アップ ・ シールちょうでも みられるよ
       <br>ここまで ${m.tries}もん がんばった</small>`;
