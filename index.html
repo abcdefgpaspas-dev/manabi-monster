@@ -579,7 +579,7 @@ function ac(){
       const fb=actx.createGain(), wet=actx.createGain(); fb.gain.value=.32; wet.gain.value=.35;
       echo.connect(fb).connect(echo); echo.connect(wet).connect(master);
     }
-    if (actx.state==="suspended") actx.resume();
+    if (actx.state!=="running") actx.resume();   // iPhone は "interrupted" に なることも ある
     return actx;
   }catch(e){ return null; }
 }
@@ -601,6 +601,18 @@ function noise(at=0,dur=.1,v=.15,freq=1200,q=1,type="bandpass"){
   g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   src.connect(f).connect(g).connect(master); src.start(t); src.stop(t+dur);
 }
+// iPhone 対策：
+//  ・マナーモード（サイレントスイッチ）でも 音が 出るように「再生アプリ」あつかいに する（iOS 17〜）
+//  ・さいしょに 画面に ふれた ときに 無音を 1回 ならして 音の ロックを はずす
+try{ if (navigator.audioSession) navigator.audioSession.type="playback"; }catch(e){}
+function unlockAudio(){
+  const c=ac(); if (!c) return;
+  try{ const b=c.createBuffer(1,1,22050), src=c.createBufferSource(); src.buffer=b; src.connect(c.destination); src.start(0); }catch(e){}
+  if (c.state==="running"){ ["touchend","pointerdown","keydown"].forEach(t=>removeEventListener(t,unlockAudio,true)); }
+}
+["touchend","pointerdown","keydown"].forEach(t=>addEventListener(t,unlockAudio,true));
+// アプリに もどってきた ときに 音が とまっていたら また うごかす
+document.addEventListener("visibilitychange",()=>{ if (!document.hidden && actx && actx.state!=="running") actx.resume(); });
 // むかしの かんたん音（ほかの 場所で つかっている）
 function beep(freqs, dur=0.12, type="triangle"){ freqs.forEach((f,i)=>tone(f,i*dur,dur*1.1,type,.16)); }
 const N=k=>440*Math.pow(2,(k-9)/12);   // ドレミ：N(0)=ド(C4)
