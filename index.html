@@ -1254,9 +1254,10 @@ save.users=save.users||{};
 persist();
 let cur=5;
 const U=()=>save.users[cur];
-const NAME0={5:"かこはる",3:"なつみ",0:"かや"};
+const NAME0={5:"こはる",3:"なつみ",0:"かや"};
 // 名前を かこはる・なつみ に かえて、かや（4さい）を ふやした（1回だけ おきかえる）
 if (!save.namesV2){ save.names=Object.assign({},NAME0); save.namesV2=1; persist(); }
+if (save.names && save.names[5]==="かこはる"){ save.names[5]="こはる"; persist(); }   // まちがえて 入れた 名前を なおす
 const names=()=>({5:(save.names&&save.names[5])||NAME0[5], 3:(save.names&&save.names[3])||NAME0[3], 0:(save.names&&save.names[0])||NAME0[0]});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const seenCount=u=>Object.keys(u.seen).length;
