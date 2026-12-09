@@ -218,7 +218,15 @@ button.stk{font-weight:inherit;cursor:pointer}
 .lcd-msg{position:absolute;left:10px;top:8px;font-weight:800;color:var(--lcd-ink);font-size:.85rem}
 .evo-lcd{width:100%;box-sizing:border-box}
 .meters{background:var(--card);border-radius:14px;padding:8px 12px;display:grid;gap:6px;font-weight:800;font-size:.85rem}
-.meters>div{display:grid;grid-template-columns:4.8em 1fr;align-items:center;gap:8px}
+.meters>div{display:grid;grid-template-columns:6.6em 1fr;align-items:center;gap:8px}
+.meters>div>span:first-child{display:flex;align-items:center;gap:4px}
+.ic{display:inline-block;vertical-align:middle;flex:none}
+.dev-btns .ic{width:40px;height:40px}
+#gStudy,#gVs{display:flex;align-items:center;justify-content:center;gap:8px}
+/* いろ・かたちの せんたくし（えもじの かわりに 図で かく） */
+.sw{display:inline-block;width:54px;height:54px;border-radius:50%;border:3px solid var(--ink);vertical-align:middle}
+.shp{width:58px;height:58px;vertical-align:middle}
+.feedback .sw{width:30px;height:30px} .feedback .shp{width:32px;height:32px}
 .pips{letter-spacing:3px;color:var(--hp);font-size:1.05rem}
 .dev-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .dev-btns button{border-radius:16px;padding:10px 4px;box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -453,6 +461,15 @@ button.stk{font-weight:inherit;cursor:pointer}
 </div></section>
 
 <!-- ===== そだてる（あいぼう） ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="iFood" viewBox="0 0 48 48"><path d="M24 5 C30 5 44 30 44 36 C44 42 38 44 24 44 C10 44 4 42 4 36 C4 30 18 5 24 5Z" fill="#fff" stroke="#1d2a30" stroke-width="3"/><rect x="15" y="30" width="18" height="14" rx="2" fill="#1d3a2a"/><circle cx="19" cy="22" r="1.6" fill="#1d2a30"/><circle cx="29" cy="22" r="1.6" fill="#1d2a30"/></symbol>
+  <symbol id="iPlay" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#ffd43b" stroke="#1d2a30" stroke-width="3"/><path d="M7 20 Q24 30 41 20 M9 32 Q24 22 39 32" fill="none" stroke="#e8590c" stroke-width="3"/></symbol>
+  <symbol id="iClean" viewBox="0 0 48 48"><path d="M30 4 L36 6 L26 28 L20 26Z" fill="#c08a4a" stroke="#1d2a30" stroke-width="2.5"/><path d="M18 25 L29 29 L27 44 L8 38Z" fill="#ffd43b" stroke="#1d2a30" stroke-width="2.5"/><path d="M38 30 l2 5 5 2 -5 2 -2 5 -2-5 -5-2 5-2Z" fill="#4dabf7"/></symbol>
+  <symbol id="iHappy" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#ffd43b" stroke="#1d2a30" stroke-width="3"/><circle cx="17" cy="20" r="2.5" fill="#1d2a30"/><circle cx="31" cy="20" r="2.5" fill="#1d2a30"/><path d="M15 28 Q24 37 33 28" fill="none" stroke="#1d2a30" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="iStar" viewBox="0 0 48 48"><path d="M24 4 L30 18 L45 19 L33 29 L37 44 L24 36 L11 44 L15 29 L3 19 L18 18Z" fill="#ffd43b" stroke="#1d2a30" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="iPencil" viewBox="0 0 48 48"><path d="M8 40 L12 28 L34 6 L42 14 L20 36Z" fill="#ffa94d" stroke="#1d2a30" stroke-width="3" stroke-linejoin="round"/><path d="M8 40 L12 28 L20 36Z" fill="#ffe8cc" stroke="#1d2a30" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="iSword" viewBox="0 0 48 48"><path d="M36 4 L44 4 L44 12 L20 36 L12 28Z" fill="#dee2e6" stroke="#1d2a30" stroke-width="3" stroke-linejoin="round"/><path d="M8 26 L22 40 M10 38 L4 44" stroke="#1d2a30" stroke-width="4" stroke-linecap="round"/></symbol>
+</svg>
 <section id="sGrow" hidden><div class="wrap">
   <div class="topbar"><button class="ghost" data-go="home">← もどる</button><span class="coin" id="gwCoin"></span></div>
   <div id="gNone" hidden><div class="wrap" style="text-align:center">
@@ -467,19 +484,19 @@ button.stk{font-weight:inherit;cursor:pointer}
       <div class="dev-top"><span id="dName"></span><span id="dLv"></span></div>
       <div class="lcd"><canvas id="lcd" width="64" height="40"></canvas><div class="lcd-msg" id="lcdMsg"></div></div>
       <div class="meters">
-        <div><span>おなか</span><span class="pips" id="mHunger"></span></div>
-        <div><span>ごきげん</span><span class="pips" id="mHappy"></span></div>
-        <div><span>つぎのLv</span><div class="expbar"><i id="mExp"></i></div></div>
+        <div><span><svg class="ic" width="20" height="20"><use href="#iFood"/></svg> おなか</span><span class="pips" id="mHunger"></span></div>
+        <div><span><svg class="ic" width="20" height="20"><use href="#iHappy"/></svg> ごきげん</span><span class="pips" id="mHappy"></span></div>
+        <div><span><svg class="ic" width="20" height="20"><use href="#iStar"/></svg> つぎのLv</span><div class="expbar"><i id="mExp"></i></div></div>
       </div>
       <div class="dev-btns">
-        <button id="aFeed"><b>ごはん</b><small>1コイン</small></button>
-        <button id="aPlay"><b>あそぶ</b><small>ごきげん+1</small></button>
-        <button id="aClean"><b>そうじ</b><small>うんちを ながす</small></button>
+        <button id="aFeed" data-say="ごはん"><svg class="ic" width="34" height="34"><use href="#iFood"/></svg><b>ごはん</b><small>1コイン</small></button>
+        <button id="aPlay" data-say="あそぶ"><svg class="ic" width="34" height="34"><use href="#iPlay"/></svg><b>あそぶ</b><small>ごきげん+1</small></button>
+        <button id="aClean" data-say="そうじ"><svg class="ic" width="34" height="34"><use href="#iClean"/></svg><b>そうじ</b><small>うんちを ながす</small></button>
       </div>
     </div>
     <div class="partner" id="partner"></div>
-    <button class="btn main" id="gStudy">べんきょうして けいけんちを あげる</button>
-    <button class="btn" id="gVs">べつの スマホと たいせん</button>
+    <button class="btn main" id="gStudy" data-say="べんきょう"><svg class="ic" width="28" height="28"><use href="#iPencil"/></svg> べんきょうして けいけんちを あげる</button>
+    <button class="btn" id="gVs" data-say="たいせん"><svg class="ic" width="28" height="28"><use href="#iSword"/></svg> べつの スマホと たいせん</button>
     <p class="muted" id="gVsNote" style="margin:0;font-size:.85rem;text-align:center" hidden>たいせんは インターネット版（GitHub）で つかえるよ</p>
     <div class="topbar"><button class="ghost" id="gRename">なまえを かえる</button><button class="ghost" id="gChange">あいぼうを かえる</button></div>
   </div></div>
@@ -886,13 +903,13 @@ const UNITS0 = [
         say:`クッキーが ${n}こ。${k}こ たべると、のこりは いくつ？`, ex:`${n}こから ${k}こ へると ${n-k}こ。ゆびを ${n}ぼん だして ${k}ぼん おってみよう。`}; },
   ]},
   {id:"w1", side:"kotoba", name:"いろ・かたち", def:true, gens:[
-    () => { const C=[["あか","🔴"],["あお","🔵"],["きいろ","🟡"],["みどり","🟢"],["むらさき","🟣"],["オレンジ","🟠"],["ちゃいろ","🟤"]], set=shuffle(C).slice(0,4), [nm,e]=set[0];
-      return {label:`「${nm}」は どれ？`, pic:true, big:true, q:"🎨", a:e, ch:shuffle(set.map(x=>x[1])), say:`${nm}は どれかな？`, ex:`${e} これが ${nm}だよ。`}; },
-    () => { const C=[["まる","⚪"],["さんかく","🔺"],["しかく","🟦"],["ほし","⭐"],["ハート","❤️"],["ひしがた","🔶"]], set=shuffle(C).slice(0,4), [nm,e]=set[0];
-      return {label:`「${nm}」は どれ？`, pic:true, big:true, q:"🔍", a:e, ch:shuffle(set.map(x=>x[1])), say:`${nm}の かたちは どれかな？`, ex:`${e} これが ${nm}だよ。`}; },
+    () => { const C=[["あか","col:#e03131"],["あお","col:#1971c2"],["きいろ","col:#fcc419"],["みどり","col:#2f9e44"],["むらさき","col:#7048e8"],["オレンジ","col:#fd7e14"],["ちゃいろ","col:#8b5a2b"],["ピンク","col:#f783ac"]], set=shuffle(C).slice(0,4), [nm,e]=set[0];
+      return {label:`「${nm}」は どれ？`, pic:true, big:true, q:"🎨", a:e, ch:shuffle(set.map(x=>x[1])), say:`${nm}は どれかな？`, ex:`みどりの わくの いろが ${nm}だよ。`}; },
+    () => { const C=[["まる","shp:circle"],["さんかく","shp:tri"],["しかく","shp:square"],["ほし","shp:star"],["ハート","shp:heart"],["ひしがた","shp:diamond"]], set=shuffle(C).slice(0,4), [nm,e]=set[0];
+      return {label:`「${nm}」は どれ？`, pic:true, big:true, q:"🔍", a:e, ch:shuffle(set.map(x=>x[1])), say:`${nm}の かたちは どれかな？`, ex:`みどりの わくの かたちが ${nm}だよ。`}; },
   ]},
   {id:"w2", side:"kotoba", name:"ひらがな（さいしょの もじ・もじさがし）", def:true, gens:[
-    () => { const W=[["🍎","りんご"],["🐶","いぬ"],["🐱","ねこ"],["🚗","くるま"],["🍌","ばなな"],["🐘","ぞう"],["🍙","おにぎり"],["🐟","さかな"],["🌸","はな"],["🍓","いちご"],["🐰","うさぎ"],["🦒","きりん"],["🍉","すいか"],["🐻","くま"],["🐸","かえる"],["🐢","かめ"],["🥚","たまご"],["🦊","きつね"],["🍑","もも"],["🐼","ぱんだ"]];
+    () => { const W=[["🍎","りんご"],["🐶","いぬ"],["🐱","ねこ"],["🚗","くるま"],["🍌","ばなな"],["🐘","ぞう"],["🍙","おにぎり"],["🐟","さかな"],["🌸","はな"],["🍓","いちご"],["🐰","うさぎ"],["🍉","すいか"],["🐻","くま"],["🐸","かえる"],["🐢","かめ"],["🍰","けーき"],["🍑","もも"],["🐼","ぱんだ"]];
       const [e,w]=pick(W), f=w[0], pool="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわ".split("").filter(c=>c!==f);
       return {label:"さいしょの もじは？", pic:true, big:true, q:e, a:f, ch:shuffle([f,...shuffle(pool).slice(0,3)]),
         say:`${w}。さいしょの もじは どれかな？`, ex:`「${w}」の さいしょは「${f}」だよ。${f}、${w.slice(1).split("").join("、")}。`}; },
@@ -901,11 +918,11 @@ const UNITS0 = [
       return {label:`「${f}」を さがそう`, pic:true, big:true, q:"👂", a:f, ch:shuffle(g.slice()), say:`「${f}」は どれかな？`, ex:`これが「${f}」だよ。ゆびで なぞって おぼえよう。`}; },
   ]},
   {id:"w3", side:"kotoba", name:"なかまはずれ・なきごえ", def:true, gens:[
-    () => { const G=[["くだもの",["🍎","🍌","🍇","🍓","🍑","🍉"]],["どうぶつ",["🐶","🐱","🐰","🐻","🐼","🦁"]],["のりもの",["🚗","🚌","🚲","✈️","🚂","🚀"]],["うみの いきもの",["🐟","🐙","🦀","🐬","🐳","🦈"]]];
+    () => { const G=[["くだもの",["🍎","🍌","🍇","🍓","🍑","🍉"]],["どうぶつ",["🐶","🐱","🐰","🐻","🐼","🐨"]],["のりもの",["🚗","🚌","🚲","✈️","🚂","🚀"]],["うみの いきもの",["🐟","🐙","🦀","🐬","🐳","🐠"]]];
       const [a,b]=shuffle(G.slice()), three=shuffle(a[1].slice()).slice(0,3), odd=pick(b[1]);
       return {label:"なかまじゃ ないのは？", pic:true, big:true, q:"🤔", a:odd, ch:shuffle([...three,odd]),
         say:`ひとつだけ なかまじゃ ないのは どれかな？`, ex:`${three.join("")} は ${a[0]}。${odd} だけ ${b[0]}だね。`}; },
-    () => { const V=[["ワンワン","🐶","いぬ"],["ニャー","🐱","ねこ"],["モー","🐮","うし"],["ケロケロ","🐸","かえる"],["ブーブー","🐷","ぶた"],["コケコッコー","🐔","にわとり"],["ガオー","🦁","らいおん"],["チューチュー","🐭","ねずみ"],["パオーン","🐘","ぞう"]];
+    () => { const V=[["ワンワン","🐶","いぬ"],["ニャー","🐱","ねこ"],["モー","🐮","うし"],["ケロケロ","🐸","かえる"],["ブーブー","🐷","ぶた"],["コケコッコー","🐔","にわとり"],["ガオー","🐯","とら"],["チューチュー","🐭","ねずみ"],["パオーン","🐘","ぞう"]];
       const set=shuffle(V.slice()).slice(0,4), [snd,e,nm]=set[0];
       return {label:`「${snd}」と なくのは？`, pic:true, big:true, q:"🎵", a:e, ch:shuffle(set.map(x=>x[1])), say:`${snd}、と なくのは だれかな？`, ex:`「${snd}」と なくのは ${nm}だよ。`}; },
   ]},
@@ -1001,11 +1018,21 @@ function kanjiQ(g,used){
 // 問題を表示する共通関数（育成・対戦で使う）
 // まちがえた ときの かんたんな かいせつ
 function exHTML(q){ if (q.ex && q.say) setTimeout(()=>speak(q.ex),700); return q.ex ? `<div class="exp"><b>💡 かいせつ</b>${q.kanji||q.pic?esc(q.ex):fmt(q.ex)}</div>` : ""; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-say]"); if (b && cur===0) speak(b.dataset.say); },true);
 // こえで よみあげる（4さい むけ）。iPhone も Android も ブラウザの きのうで しゃべる
 function speak(t){
   try{ if (!t || !window.speechSynthesis || muted()) return;
     speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="ja-JP"; u.rate=.9; u.pitch=1.15;
     const v=speechSynthesis.getVoices().find(v=>/ja/i.test(v.lang)); if (v) u.voice=v; speechSynthesis.speak(u); }catch(e){}
+}
+// せんたくしの 中み（いろ・かたちは 図で かく。Fire タブレットでも ちゃんと 出る）
+const SHP={circle:'<circle cx="30" cy="30" r="24"/>',tri:'<path d="M30 5 L56 52 L4 52Z"/>',square:'<rect x="7" y="7" width="46" height="46" rx="3"/>',
+  star:'<path d="M30 3 L37 22 L57 22 L41 35 L47 55 L30 43 L13 55 L19 35 L3 22 L23 22Z"/>',heart:'<path d="M30 54 C8 38 2 26 6 16 C10 6 24 5 30 16 C36 5 50 6 54 16 C58 26 52 38 30 54Z"/>',diamond:'<path d="M30 3 L55 30 L30 57 L5 30Z"/>'};
+function picHTML(c){
+  c=String(c);
+  if (c.startsWith("col:")) return `<span class="sw" style="background:${c.slice(4)}"></span>`;
+  if (c.startsWith("shp:")) return `<svg class="shp" viewBox="0 0 60 60" fill="#4dabf7" stroke="#1d2a30" stroke-width="3" stroke-linejoin="round">${SHP[c.slice(4)]||""}</svg>`;
+  return esc(c);
 }
 function renderQ(q, ids, onPick){
   $(ids.label).textContent=q.label;
@@ -1016,10 +1043,10 @@ function renderQ(q, ids, onPick){
   $(ids.ch).innerHTML="";
   q.ch.forEach(c=>{
     const b=document.createElement("button"); b.className="choice"+(q.big?" big":""); if (q.kanji) b.style.fontSize="1.1rem";
-    b.innerHTML=q.pic?esc(c):fmt(c); b.onclick=()=>onPick(c,b); $(ids.ch).appendChild(b);
+    b.innerHTML=q.pic?picHTML(c):fmt(c); b.dataset.v=String(c); b.onclick=()=>onPick(c,b); $(ids.ch).appendChild(b);
   });
 }
-function markChoices(chId,q){ document.querySelectorAll(`#${chId} .choice`).forEach(b=>{ b.disabled=true; if (b.innerHTML===(q.pic?esc(q.a):fmt(q.a))) b.classList.add("ok"); }); }
+function markChoices(chId,q){ document.querySelectorAll(`#${chId} .choice`).forEach(b=>{ b.disabled=true; if (b.dataset.v===String(q.a)) b.classList.add("ok"); }); }
 function kanjiBook(g,q,ok){
   if (!q.kanji) return; const id=kid(g,q.w);
   if (ok){ save.caught[id]=true; if (save.miss[id]) save.miss[id]=Math.max(0,save.miss[id]-1); }
@@ -1395,7 +1422,7 @@ function answerS(c,btn){
   const exTxt = ex ? `　${esc(m.name)} +${ex}EXP` : "";
   S.combo=ok?(S.combo||0)+1:0;
   if (ok){ sOK(S.combo); SE.coin(.3); u.coins++; u.correct++; S.earned++; refreshCoins(true); $("sFb").className="feedback ok"; $("sFb").innerHTML="せいかい！ +1コイン"+exTxt; }
-  else { sNG(); btn.classList.add("ng"); $("sFb").className="feedback ng"; $("sFb").innerHTML=`ざんねん… こたえは ${fmt(S.q.a)}`+exTxt+exHTML(S.q); }
+  else { sNG(); btn.classList.add("ng"); $("sFb").className="feedback ng"; $("sFb").innerHTML=`ざんねん… こたえは ${S.q.pic?picHTML(S.q.a):fmt(S.q.a)}`+exTxt+exHTML(S.q); }
   persist(); S.res.push(ok); S.i++;
   const go=()=>{ clearTimeout(timer); S.i<STUDY_N?nextS():endStudy(); };
   if (ok || !S.q.ex) timer=setTimeout(go, ok?1000:2200);
@@ -2152,7 +2179,7 @@ async function answerO(c,btn){
   const dmg = ok ? O.r[me].atk+(fast?4:0) : 0;
   palGain(u.pal,ok,fast,!!q.kanji);                        // たいせんでも けいけんちが はいる
   if (ok){ sOK(); $("olFb").className="feedback ok"; $("olFb").textContent=`せいかい！ ${dmg} ダメージ${fast?"（はやわざ）":""}`; }
-  else { sNG(); btn.classList.add("ng"); $("olFb").className="feedback ng"; $("olFb").innerHTML=`こうげき しっぱい… こたえは ${fmt(q.a)}`+exHTML(q); }
+  else { sNG(); btn.classList.add("ng"); $("olFb").className="feedback ng"; $("olFb").innerHTML=`こうげき しっぱい… こたえは ${q.pic?picHTML(q.a):fmt(q.a)}`+exHTML(q); }
   persist(); O.q=null;
   await O.ref.transaction(r=>{
     if (!r || r.turn!==me || r.state!=="battle") return;
