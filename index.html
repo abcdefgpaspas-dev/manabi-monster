@@ -20,7 +20,7 @@
 <title>まなびモンスター</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Klee+One:wght@600&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
 <style>
 /* レイアウト：方眼ノートの上に シール帳とガチャ。スマホ縦1カラム */
 :root{
@@ -99,7 +99,7 @@ button:disabled{opacity:.45;cursor:default}
 .qlabel{font-size:.85rem;color:var(--muted);font-weight:700}
 .qtext{font-size:clamp(1.4rem,6.5vw,2rem);font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .qtext.small{font-size:clamp(1.05rem,4.6vw,1.3rem)}
-.qtext.kanjiq{font-family:var(--display);font-weight:400;letter-spacing:.06em;font-size:clamp(2.4rem,13vw,3.4rem)}
+.qtext.kanjiq{font-family:"Klee One","UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","YuKyokasho","Hiragino Mincho ProN",serif;font-weight:600;letter-spacing:.08em;font-size:clamp(2.4rem,13vw,3.4rem)}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .choice{min-height:64px;font-size:1.25rem;padding:8px;box-shadow:0 4px 0 var(--ink);font-variant-numeric:tabular-nums}
 .choice.ok{background:var(--good);color:#fff;border-color:var(--good)}
@@ -1510,6 +1510,15 @@ function fbReady(){
   return fdb;
 }
 const otherRole=r=>r==="a"?"b":"a";
+// つうしんが こたえない ときに ずっと またないように する（8びょうで あきらめる）
+function withTO(p,ms=8000){ return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:"TIMEOUT"}),ms))]); }
+// うまく いかなかった りゆうを おうちの人にも わかるように 出す
+function netErr(e){
+  const c=String((e&&(e.code||e.message))||e||"");
+  if (/permission/i.test(c)) return "つながらなかったよ（Firebase の ルールで ことわられた：PERMISSION_DENIED）。おうちの人に みてもらってね";
+  if (/TIMEOUT/.test(c)) return "つながらなかったよ（へんじが こない）。インターネットを たしかめてね";
+  return "つながらなかったよ。インターネットを たしかめてね（"+c.slice(0,60)+"）";
+}
 // Firebase の transaction は、まだ よみこんでいない へやだと 1かいめが null になって 中止されてしまう。
 // さきに 1かいぶん listen して へやの ようすを うけとってから transaction を つかう
 function firstVal(ref){
@@ -1524,11 +1533,13 @@ $("tCreate").onclick=async()=>{
   const db=fbReady(); if (!db) return; $("tMsg").textContent="";
   try{
     let code, ref;
-    for (let i=0;i<5;i++){ code=String(rnd(1000,9999)); ref=db.ref("trades/"+code); const v=(await ref.get()).val(); if (!v || Date.now()-(v.created||0)>3600e3) break; }
-    await ref.set({created:Date.now(), state:"wait", a:{name:names()[cur], offer:0, ok:false}});
+    $("tMsg").className="feedback"; $("tMsg").textContent="つないでいます…";
+    for (let i=0;i<5;i++){ code=String(rnd(1000,9999)); ref=db.ref("trades/"+code); const v=(await withTO(ref.get())).val(); if (!v || Date.now()-(v.created||0)>3600e3) break; }
+    await withTO(ref.set({created:Date.now(), state:"wait", a:{name:names()[cur], offer:0, ok:false}}));
+    $("tMsg").textContent=""; $("tMsg").className="feedback ng";
     ref.onDisconnect().remove();
     T={code, role:"a", ref}; $("tShow").textContent=code; tView("tWait"); listenTrade();
-  }catch(e){ $("tMsg").textContent="つながらなかったよ。インターネットを たしかめてね"; }
+  }catch(e){ $("tMsg").className="feedback ng"; $("tMsg").textContent=netErr(e); }
 };
 $("tJoin").onclick=async()=>{
   const db=fbReady(); if (!db) return;
@@ -1539,10 +1550,10 @@ $("tJoin").onclick=async()=>{
     T={code, role:"b", ref}; listenTrade();              // さきに つないでから transaction（firstVal の せつめい を みてね）
     const v=await firstVal(ref);
     if (!v || v.state!=="wait"){ ref.off(); T=null; $("tMsg").textContent="その へやは みつからないよ"; return; }
-    const res=await ref.transaction(r=>{ if (!r || r.state!=="wait") return; r.b=me; r.state="open"; return r; });
+    const res=await withTO(ref.transaction(r=>{ if (!r || r.state!=="wait") return; r.b=me; r.state="open"; return r; }));
     if (!res.committed){ ref.off(); T=null; $("tMsg").textContent="その へやは みつからないよ"; return; }
     ref.onDisconnect().update({bOff:true});
-  }catch(e){ if (T&&T.ref){ T.ref.off(); T=null; } $("tMsg").textContent="つながらなかったよ。インターネットを たしかめてね"; }
+  }catch(e){ if (T&&T.ref){ T.ref.off(); T=null; } $("tMsg").textContent=netErr(e); }
 };
 function listenTrade(){ T.open=false; T.done=false; T.ref.on("value",s=>onTrade(s.val())); }
 function leaveOnline(){
@@ -1901,14 +1912,14 @@ $("olCreate").onclick=async()=>{
     let code, ref;
     for (let i=0;i<5;i++){      // つかわれていない コードを さがす（1時間より まえの へやは 上書きOK）
       code=String(rnd(1000,9999)); ref=db.ref("rooms/"+code);
-      const v=(await ref.get()).val();
+      const v=(await withTO(ref.get())).val();
       if (!v || Date.now()-(v.created||0)>3600e3) break;
     }
-    await ref.set({created:Date.now(), state:"wait", h:profileOf(), hp:{h:VS_HP,g:VS_HP}, seq:0});
+    await withTO(ref.set({created:Date.now(), state:"wait", h:profileOf(), hp:{h:VS_HP,g:VS_HP}, seq:0}));
     ref.onDisconnect().remove();
     Object.assign(O,{code, role:"h", ref});
     $("olShow").textContent=code; olView("olWait"); listenRoom();
-  }catch(e){ $("olMsg").textContent="つながらなかったよ。インターネットを たしかめてね"; }
+  }catch(e){ $("olMsg").textContent=netErr(e); }
 };
 $("olJoin").onclick=async()=>{
   const db=fbReady(); if (!db) return;
@@ -1928,7 +1939,7 @@ $("olJoin").onclick=async()=>{
     });
     if (!res.committed) return giveUp("その へやは みつからないよ");
     ref.onDisconnect().update({gOff:true});
-  }catch(e){ giveUp("つながらなかったよ。インターネットを たしかめてね"); }
+  }catch(e){ giveUp(netErr(e)); }
 };
 $("olCancel").onclick=()=>{ olLeave(true); olView("olLobby"); };
 $("olBack").onclick=()=>{ clearTimeout(timer); olLeave(true); show("grow"); };
