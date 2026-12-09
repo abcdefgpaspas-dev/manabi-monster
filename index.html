@@ -121,7 +121,7 @@ button:disabled{opacity:.45;cursor:default}
   background:var(--card);color:var(--muted);box-shadow:none;font-weight:800}
 .memo .tool.on{border-color:var(--ink);color:var(--ink);background:var(--paper)}
 /* 方眼は CSS の背景。canvas を けしても ますめは のこる */
-.memo canvas{display:block;width:100%;height:clamp(140px,24vh,200px);touch-action:none;cursor:crosshair;
+.memo canvas{display:block;width:100%;height:clamp(140px,24vh,200px);touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   border:2px dashed var(--line);border-radius:16px;background-color:var(--card);
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
   background-size:24px 24px}
@@ -1219,7 +1219,10 @@ function memoInit(){
   $("mClear").onclick=()=>memoClear();
   $("mErase").onclick=()=>{ MEMO.pen=!MEMO.pen; $("mErase").classList.toggle("on",!MEMO.pen); };
   addEventListener("resize",()=>{ if (!$("sMemo").hidden) memoFit(); });
+  // iPhone の Safari で、なぞったときに 画面が スクロール・ズーム・長押しメニューに ならないように する
+  ["touchstart","touchmove","touchend"].forEach(t=>c.addEventListener(t,e=>{ if (e.cancelable) e.preventDefault(); },{passive:false}));
 }
+memoInit();   // ← これが ぬけていて、手書きが うごいていなかった
 
 // ===================== べんきょう（コインを あつめる） =====================
 let S=null;
