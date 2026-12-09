@@ -235,6 +235,54 @@ button.stk{font-weight:inherit;cursor:pointer}
 .chain b{color:var(--muted)}
 .danger{color:var(--bad)!important;border-color:var(--bad)!important}
 /* たいせん */
+/* ===== バトル画面（こうげきシーン） ===== */
+.bf{--sky1:#bfe6ff;--sky2:#eaf7ff;--ground:#9fd67a;--ground2:#7cbf58;--hpok:#40c057;--hpmid:#fab005;--hplow:#fa5252;
+  position:relative;height:clamp(260px,44vh,380px);border-radius:20px;overflow:hidden;border:3px solid var(--ink);
+  background:linear-gradient(var(--sky1),var(--sky2) 60%,var(--ground) 60%,var(--ground2))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bf{--sky1:#24304a;--sky2:#3a4a6b;--ground:#3f6b35;--ground2:#2f5428}}
+:root[data-theme="dark"] .bf{--sky1:#24304a;--sky2:#3a4a6b;--ground:#3f6b35;--ground2:#2f5428}
+.bf.shake{animation:fshake .4s}
+@keyframes fshake{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,0)}}
+.bf-pad{position:absolute;width:40%;height:9%;border-radius:50%;background:rgba(0,0,0,.18)}
+.bf-mon{position:absolute;width:38%;aspect-ratio:1;transition:filter .1s}
+.bf-mon img{width:100%;height:100%;object-fit:contain;animation:bob 2.2s ease-in-out infinite;-webkit-user-drag:none}
+@keyframes bob{50%{transform:translateY(-6px)}}
+#bfFoe{right:5%;top:9%} #bfFoePad{right:4%;top:40%}
+#bfMe{left:5%;bottom:7%} #bfMe img{animation-name:bobflip} #bfMePad{left:4%;bottom:5%}
+#bfMe.st2{width:42%} #bfMe.st3{width:47%} #bfFoe.st2{width:40%} #bfFoe.st3{width:44%}
+@keyframes bobflip{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-6px)}}
+.bf-mon.aura img{filter:drop-shadow(0 0 10px #ff8a00) drop-shadow(0 0 22px #ffcc00)}
+.lunge-me{animation:lungeMe .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes lungeMe{40%{transform:translate(30%,-25%) scale(1.15)}100%{transform:none}}
+.lunge-foe{animation:lungeFoe .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes lungeFoe{40%{transform:translate(-30%,25%) scale(1.15)}100%{transform:none}}
+.bf-mon.hit{animation:hit .5s}
+@keyframes hit{0%,40%{filter:brightness(4)}20%{transform:translateX(-12px)}50%{transform:translateX(10px);filter:none}70%{transform:translateX(-6px)}100%{transform:none}}
+.bf-mon.dodge{animation:dodge .5s}
+@keyframes dodge{40%{transform:translateX(30px);opacity:.4}100%{transform:none;opacity:1}}
+.bf-mon.faint{animation:faint .8s forwards}
+@keyframes faint{to{transform:translateY(60px);opacity:0}}
+.bf-box{position:absolute;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:5px 9px;width:42%;font-weight:800;font-size:.78rem;display:flex;flex-direction:column;gap:4px;z-index:2}
+.bf-box span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bfFoeBox{left:3%;top:4%} #bfMeBox{right:3%;top:50%}
+.bf-bar{height:10px;background:#ddd;border-radius:6px;overflow:hidden;border:2px solid var(--ink)}
+.bf-bar i{display:block;height:100%;width:100%;background:var(--hpok);transition:width .7s ease,background .3s}
+.bf-num{position:absolute;font-family:var(--display);font-size:2.2rem;color:#fff;-webkit-text-stroke:2px #1d2a30;pointer-events:none;animation:numup 1s forwards;z-index:6}
+@keyframes numup{0%{transform:scale(.4)}20%{transform:scale(1.3)}40%{transform:scale(1)}100%{transform:translateY(-50px);opacity:0}}
+.bf-ban{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--display);font-size:1.6rem;white-space:nowrap;color:#fff;-webkit-text-stroke:2px #1d2a30;pointer-events:none;animation:ban 1.1s forwards;z-index:7}
+@keyframes ban{0%{transform:translate(-50%,-50%) scale(.3)}25%{transform:translate(-50%,-50%) scale(1.15)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+.bf-p{position:absolute;border-radius:50%;pointer-events:none;z-index:5}
+.bf-cut{position:absolute;left:0;right:0;top:36%;height:74px;background:linear-gradient(90deg,transparent,#ff4d1a 15%,#ffb020 50%,#ff4d1a 85%,transparent);display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none;animation:cut 1.4s forwards;z-index:8}
+.bf-cut.foe{background:linear-gradient(90deg,transparent,#3b5bdb 15%,#748ffc 50%,#3b5bdb 85%,transparent);animation-name:cutr}
+.bf-cut span{font-family:var(--display);font-size:1.7rem;color:#fff;-webkit-text-stroke:2px #5c1a00;letter-spacing:.04em;white-space:nowrap}
+.bf-cut.foe span{-webkit-text-stroke-color:#1c2a6b}
+.bf-cut small{font-weight:800;color:#fff;font-size:.75rem;white-space:nowrap}
+@keyframes cut{0%{transform:translateX(-110%) skewX(-12deg)}18%{transform:translateX(0) skewX(-12deg)}78%{transform:translateX(0) skewX(-12deg);opacity:1}100%{transform:translateX(110%) skewX(-12deg);opacity:0}}
+@keyframes cutr{0%{transform:translateX(110%) skewX(12deg)}18%{transform:translateX(0) skewX(12deg)}78%{transform:translateX(0) skewX(12deg);opacity:1}100%{transform:translateX(-110%) skewX(12deg);opacity:0}}
+.bf-flash{position:absolute;inset:0;pointer-events:none;z-index:4;animation:bffl .7s forwards}
+@keyframes bffl{from{opacity:.85}to{opacity:0}}
+.bf-pillar{position:absolute;width:30%;height:0;pointer-events:none;border-radius:60px 60px 10px 10px;filter:blur(2px);z-index:3}
+
 .hpbar{height:12px;border-radius:8px;background:var(--hp-bg);overflow:hidden;border:2px solid var(--ink)}
 .hpbar i{display:block;height:100%;background:var(--hp);transition:width .25s}
 .vsbars{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -440,12 +488,13 @@ button.stk{font-weight:inherit;cursor:pointer}
     <button class="ghost" id="olCancel">やめる</button>
   </div></div>
   <div id="olBattle" hidden><div class="wrap">
-    <div class="device">
-      <div class="lcd"><canvas id="olLcd" width="64" height="40"></canvas><div class="vs-dmg" id="olDmg"></div></div>
-      <div class="vsbars">
-        <div class="vsb"><span id="olN1"></span><div class="hpbar"><i id="olH1"></i></div></div>
-        <div class="vsb"><span id="olN2"></span><div class="hpbar"><i id="olH2"></i></div></div>
-      </div>
+    <!-- バトル画面（こうげきシーン試作と 同じ 見た目）：上が あいて、下が じぶん -->
+    <div class="bf" id="olField">
+      <div class="bf-pad" id="bfFoePad"></div><div class="bf-pad" id="bfMePad"></div>
+      <div class="bf-mon" id="bfFoe"><img alt="あいての モンスター"></div>
+      <div class="bf-mon" id="bfMe"><img alt="じぶんの モンスター"></div>
+      <div class="bf-box" id="bfFoeBox"><span id="olN2"></span><div class="bf-bar"><i id="olH2"></i></div></div>
+      <div class="bf-box" id="bfMeBox"><span id="olN1"></span><div class="bf-bar"><i id="olH1"></i></div></div>
     </div>
     <div class="turn" id="olTurn"></div>
     <div class="qcard"><div class="qlabel" id="olQLabel"></div><div class="qtext" id="olQText"></div></div>
@@ -1881,10 +1930,8 @@ async function onRoom(r){
   if (!O.started){
     O.started=true;
     if (me==="h"){ O.ref.onDisconnect().cancel(); O.ref.onDisconnect().update({hOff:true}); }
-    beep([523,659,784]);
-    O.sp={};
-    [O.sp.me,O.sp.foe]=await Promise.all([r[me],r[foe]].map(p=>sprite(p.no,28,p.st||1)));
-    $("olN1").textContent=`${r[me].name}（${r[me].kid}）`; $("olN2").textContent=`${r[foe].name}（${r[foe].kid}）`;
+    SE.fan(3);
+    setupField(r);
     $("olN1").style.color=`var(--p${r[me].grade})`; $("olN2").style.color=`var(--p${r[foe].grade})`;
     $("olQLabel").textContent=""; $("olQText").textContent=""; $("olChoices").innerHTML=""; $("olFb").textContent="";
     olView("olBattle"); show("vs");
@@ -1898,35 +1945,78 @@ async function onRoom(r){
       $("olFb").textContent = r.last.ok ? `あいての こうげき！ ${r.last.dmg} ダメージ` : "あいての こうげきは しっぱい！";
     }
   } else drawOnline();
-  if (r.state==="end"){ if (!O.done){ O.done=true; timer=setTimeout(()=>endOnline(r),1200); } return; }
+  if (r.state==="end"){ if (!O.done){ O.done=true; timer=setTimeout(()=>endOnline(r),3800); } return; }
   if (r[foe+"Off"]){ $("olTurn").className="turn wait"; $("olTurn").textContent="あいてが いなくなったよ"; $("olChoices").innerHTML=""; return; }
   if (r.turn===me){
-    if (!O.q){ O.q="pending"; timer=setTimeout(nextOQ, r.last?900:300); }
+    if (!O.q){ O.q="pending"; timer=setTimeout(nextOQ, r.last?(r.last.fast||r.last.ok&&(r[r.last.by].st||1)===3?3400:2100):300); }
   } else {
     $("olTurn").className="turn wait";
     $("olTurn").innerHTML=`<span>あいての ばん…</span><span>${esc(r[foe].name)}が かんがえ中</span>`;
   }
 }
-function drawOnline(o={}){
-  if (!O || !O.sp || !O.r) return;
-  const ctx=$("olLcd").getContext("2d"), r=O.r, me=O.role, foe=foeOf(me);
-  clearLcd(ctx,64,40);
-  const xs={me:2+(o.atk==="me"?6:0), foe:34-(o.atk==="foe"?6:0)};
-  drawSp(ctx,O.sp.me,xs.me,8,{flip:true, inv:o.hit==="me", fall:r.hp[me]<=0?10:0});
-  drawSp(ctx,O.sp.foe,xs.foe,8,{inv:o.hit==="foe", fall:r.hp[foe]<=0?10:0});
-  if (o.atk){ ctx.fillStyle=LCDC.dark; const from=o.atk==="me"?32:30, dir=o.atk==="me"?1:-1; for(let i=0;i<3;i++) ctx.fillRect(from+dir*i*3,20+(i%2),2,2); }
-  $("olH1").style.width=(r.hp[me]/VS_HP*100)+"%"; $("olH2").style.width=(r.hp[foe]/VS_HP*100)+"%";
+// ===== バトル画面の 演出（こうげきシーン試作を つかう） =====
+const MOVES=[ // ぞくせいごとの わざ：[第一段階, 第二進化, 第三進化]
+  ["ひのこパンチ","バーンクロー","インフェルノバースト"],["みずでっぽう","アクアスラッシュ","タイダルウェーブ"],
+  ["はっぱカッター","リーフストーム","フォレストブレイク"],["でんきショック","サンダーボルト","ギガボルト"],
+  ["こおりのつぶて","ブリザード","ダイヤモンドダスト"],["いわおとし","ロックブラスト","メテオクラッシュ"],
+  ["かぜおこし","エアスラッシュ","ハリケーン"],["フラッシュ","シャイニングレイ","ホーリーノヴァ"],
+  ["シャドーボール","ダークネスクロー","ブラックホール"],["スターダスト","メテオシャワー","ギャラクシーノヴァ"]];
+const elOf=p=>MONS[p.no-1].el, colOf=p=>ELEMS[elOf(p)].body, waitMs=ms=>new Promise(r=>setTimeout(r,ms));
+function bfAnim(el,cls,ms){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); return new Promise(r=>setTimeout(()=>{ el.classList.remove(cls); r(); },ms)); }
+function bfAdd(cls,html,style){ const d=document.createElement("div"); d.className=cls; if (html!=null) d.innerHTML=html; if (style) Object.assign(d.style,style); $("olField").appendChild(d); return d; }
+function bfCenter(id){ const f=$("olField").getBoundingClientRect(), r=$(id).getBoundingClientRect(); return {x:r.left-f.left+r.width/2, y:r.top-f.top+r.height/2, r, f}; }
+function bfPop(cls,text,x,y){ const d=bfAdd(cls,null,x!=null?{left:x+"px",top:y+"px"}:null); d.textContent=text; setTimeout(()=>d.remove(),1200); }
+function bfBurst(id,color,n=18){ const c=bfCenter(id);
+  for (let i=0;i<n;i++){ const s=6+Math.random()*12, p=bfAdd("bf-p",null,{width:s+"px",height:s+"px",left:c.x+"px",top:c.y+"px",background:color,boxShadow:`0 0 10px ${color}`});
+    const a=Math.random()*Math.PI*2, d=40+Math.random()*80;
+    p.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.2)`,opacity:0}],{duration:600+Math.random()*300,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>p.remove(); } }
+function bfShot(from,to,color){ const a=bfCenter(from), b=bfCenter(to);
+  const p=bfAdd("bf-p",null,{width:"34px",height:"34px",left:(a.x-17)+"px",top:(a.y-17)+"px",background:`radial-gradient(circle,#fff,${color} 55%,transparent 70%)`});
+  return new Promise(r=>{ p.animate([{transform:"translate(0,0) scale(.6)"},{transform:`translate(${b.x-a.x}px,${b.y-a.y}px) scale(1.4)`}],{duration:380,easing:"ease-in"}).onfinish=()=>{ p.remove(); r(); }; }); }
+function bfCutin(name,foe){ const d=bfAdd("bf-cut"+(foe?" foe":""),'<small>ひっさつわざ</small><span></span>'); d.querySelector("span").textContent=name; setTimeout(()=>d.remove(),1450); }
+function bfFlash(bg){ const d=bfAdd("bf-flash",null,{background:bg}); setTimeout(()=>d.remove(),720); }
+function bfPillar(id,color){ const c=bfCenter(id), p=bfAdd("bf-pillar",null,{left:(c.x-c.f.width*.15)+"px",bottom:(c.f.bottom-c.r.bottom+6)+"px",background:`linear-gradient(to top,${color},#fff6)`});
+  p.animate([{height:"0px",opacity:1},{height:"75%",opacity:1,offset:.4},{height:"85%",opacity:0}],{duration:900,easing:"ease-out"}).onfinish=()=>p.remove(); }
+function bfHp(barId,hp){ const v=Math.max(0,hp)/VS_HP*100, i=$(barId); i.style.width=v+"%"; i.style.background=v>50?"var(--hpok)":v>20?"var(--hpmid)":"var(--hplow)"; }
+// 画面を いまの じょうたいに そろえる
+function drawOnline(){
+  if (!O || !O.r || !O.r.h || !O.r.g) return;
+  const r=O.r, me=O.role, foe=foeOf(me);
+  bfHp("olH1",r.hp[me]); bfHp("olH2",r.hp[foe]);
 }
-function animOnline(side,last){
-  const target=side==="me"?"foe":"me";
-  drawOnline({atk:side});
-  setTimeout(()=>{
-    const d=$("olDmg");
-    if (last.ok){ drawOnline({hit:target}); beep([200,150],.1,"square"); d.textContent="-"+last.dmg; }
-    else d.textContent="ミス！";
-    d.classList.remove("show"); void d.offsetWidth; d.classList.add("show");
-  },250);
-  setTimeout(()=>drawOnline(),550);
+function setupField(r){
+  const me=O.role, foe=foeOf(me), P={me:r[me], foe:r[foe]};
+  [["bfMe",P.me],["bfFoe",P.foe]].forEach(([id,p])=>{ const st=p.st||1, el=$(id);
+    el.querySelector("img").src=monSrc(p.no,st); el.className="bf-mon st"+st+(st===3?" aura":""); el.style.opacity=1; });
+  $("olN1").textContent=`${r[me].name} Lv.${r[me].lv}（${r[me].kid}）`; $("olN2").textContent=`${r[foe].name} Lv.${r[foe].lv}（${r[foe].kid}）`;
+  drawOnline();
+}
+// こうげきの アニメーション（side＝こうげきした がわ "me" か "foe"）
+async function animOnline(side,last){
+  const r=O.r, me=O.role, foe=foeOf(me), atkP=side==="me"?r[me]:r[foe], fromId=side==="me"?"bfMe":"bfFoe", toId=side==="me"?"bfFoe":"bfMe";
+  const st=atkP.st||1, el=elOf(atkP), col=colOf(atkP), big=last.ok&&st===3, sp=last.ok&&(last.fast||st===3);
+  const move=sp?MOVES[el][st-1]:MOVES[el][0];
+  O.anim=true;
+  SE.tap(); tone(330,0,.06,"square",.1); tone(440,.06,.06,"square",.1);
+  if (sp){ bfCutin(move,side==="foe"); SE.sparkle(0,8); await waitMs(1250); }
+  if (big){ bfFlash(`radial-gradient(circle,${col}aa,#0008)`); tone(150,0,.5,"sawtooth",.08,600); }
+  await bfAnim($(fromId),side==="me"?"lunge-me":"lunge-foe",300);
+  await bfShot(fromId,toId,col);
+  if (last.ok){
+    if (big){ bfPillar(toId,col); bfBurst(toId,"#ffe066",26); }
+    bfBurst(toId,col,big?40:sp?30:18); noise(0,.25,.3,600,1); tone(120,0,.25,"sawtooth",.12,60);
+    bfAnim($(toId),"hit",500); if (sp) bfAnim($("olField"),"shake",400);
+    const c=bfCenter(toId); bfPop("bf-num","-"+last.dmg,c.x-30,c.y-50);
+    drawOnline();
+    await waitMs(350);
+    if (last.fast){ bfPop("bf-ban","はやわざ！"); SE.sparkle(0,6); } else if (big) bfPop("bf-ban","ひっさつ！");
+  } else {
+    bfAnim($(toId),"dodge",500); bfPop("bf-ban","ミス！"); SE.ng();
+  }
+  await waitMs(700);
+  const hpLeft=side==="me"?r.hp[foe]:r.hp[me];
+  if (hpLeft<=0){ await bfAnim($(toId),"faint",800); $(toId).style.opacity=0; }
+  O.anim=false;
 }
 const OIDS={label:"olQLabel",text:"olQText",fb:"olFb",ch:"olChoices"};
 function nextOQ(){
@@ -1948,7 +2038,7 @@ async function answerO(c,btn){
   persist(); O.q=null;
   await O.ref.transaction(r=>{
     if (!r || r.turn!==me || r.state!=="battle") return;
-    r.seq=(r.seq||0)+1; r.last={seq:r.seq, by:me, ok, dmg};
+    r.seq=(r.seq||0)+1; r.last={seq:r.seq, by:me, ok, dmg, fast:ok&&fast};
     if (ok) r.hp[foe]=Math.max(0,r.hp[foe]-dmg);
     if (r.hp[foe]<=0){ r.state="end"; r.winner=me; } else r.turn=foe;
     return r;
