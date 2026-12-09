@@ -1,16 +1,7 @@
 {
   "rules": {
-    "trades": {
-      "$code": {
-        ".read": true,
-        ".write": true
-      }
-    },
-    "rooms": {
-      "$code": {
-        ".read": true,
-        ".write": true
-      }
-    }
+    "rooms": { "$code": { ".read": true, ".write": true } },
+    "trades": { "$code": { ".read": true, ".write": true } },
+    "familylist": { "$code": { ".read": true, ".write": true } }
   }
 }
