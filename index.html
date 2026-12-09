@@ -234,6 +234,10 @@ button.stk{font-weight:inherit;cursor:pointer}
 .chain small{font-size:.62rem;font-weight:800;line-height:1.1;text-align:center}
 .chain b{color:var(--muted)}
 .danger{color:var(--bad)!important;border-color:var(--bad)!important}
+/* まちがえた ときの かいせつ */
+.exp{margin-top:8px;text-align:left;background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:8px 12px;font-weight:700;font-size:.95rem;line-height:1.7;color:var(--ink)}
+.exp b{display:block;font-size:.8rem;color:var(--muted)}
+.exnext{width:100%;margin-top:10px}
 /* たいせん */
 /* ===== バトル画面（こうげきシーン） ===== */
 .bf{--sky1:#bfe6ff;--sky2:#eaf7ff;--ground:#9fd67a;--ground2:#7cbf58;--hpok:#40c057;--hpmid:#fab005;--hplow:#fa5252;
@@ -654,72 +658,72 @@ const tenths=v=>(v/10).toFixed(1).replace(/\.0$/,"");   // 23 → "2.3"、20 →
 const UNITS3 = [
   {id:"rev", name:"1学期の ふくしゅう（たし算・ひき算・時こく）", def:false, gens:[
     () => { const a=rnd(120,560), b=rnd(110,430), ans=a+b;
-      return {label:"たしざん", q:`${a} + ${b} =`, a:ans, ch:makeChoices(ans,[ans+10,ans-10,ans+100,ans-1],()=>ans+rnd(-30,30))}; },
+      return {label:"たしざん", ex:`たし算は 一のくらいから じゅんに。くり上がりに 気をつけよう。${a}＋${b}＝${ans}`, q:`${a} + ${b} =`, a:ans, ch:makeChoices(ans,[ans+10,ans-10,ans+100,ans-1],()=>ans+rnd(-30,30))}; },
     () => { const a=rnd(400,900), b=rnd(120,a-50), ans=a-b;
-      return {label:"ひきざん", q:`${a} − ${b} =`, a:ans, ch:makeChoices(ans,[ans+10,ans-10,ans+100,ans+1],()=>ans+rnd(-30,30))}; },
+      return {label:"ひきざん", ex:`ひき算は 一のくらいから じゅんに。たりない ときは 上の くらいから 1 かりてくるよ。${a}−${b}＝${ans}`, q:`${a} − ${b} =`, a:ans, ch:makeChoices(ans,[ans+10,ans-10,ans+100,ans+1],()=>ans+rnd(-30,30))}; },
     () => { const h=rnd(1,5), m=pick([10,15,20,25,30,40,45,50]), add=pick([20,30,40,45,50]);
       const t=x=>`${Math.floor(x/60)}時${x%60?x%60+"分":""}`, tot=h*60+m+add, ans=t(tot);
-      return {label:"じこく", q:`${h}時${m}分の ${add}分あとは？`, a:ans, small:true, ch:makeChoices(ans,[t(tot-10),t(tot+10),t(tot-60),t(tot+5)],()=>t(tot+rnd(-3,3)*5))}; },
+      return {label:"じこく", ex:`${m}分＋${add}分＝${m+add}分。${m+add>=60?"60分で 1時間 くり上がるので ":""}こたえは ${ans}。`, q:`${h}時${m}分の ${add}分あとは？`, a:ans, small:true, ch:makeChoices(ans,[t(tot-10),t(tot+10),t(tot-60),t(tot+5)],()=>t(tot+rnd(-3,3)*5))}; },
   ]},
   {id:"u8", name:"8. あまりのある わり算", def:true, gens:[
     () => { const d=rnd(2,9), q=rnd(2,9), r=rnd(1,d-1), n=d*q+r, f=(x,y)=>y?`${x} あまり ${y}`:`${x}`, ans=f(q,r);
-      return {label:"あまりのある わり算", q:`${n} ÷ ${d} =`, a:ans, small:true,
+      return {label:"あまりのある わり算", ex:`${d}×${q}＝${d*q}。${n}−${d*q}＝${r} が あまり。あまりは わる数の ${d}より 小さく なるよ。`, q:`${n} ÷ ${d} =`, a:ans, small:true,
         ch:makeChoices(ans,[f(q+1,r),f(q,(r+1)%d),f(q-1,r),f(q,0)],()=>f(rnd(2,9),rnd(1,d-1)))}; },
     () => { // あまりを考える問題
       const d=rnd(3,8), q=rnd(3,8), r=rnd(1,d-1), n=d*q+r;
-      if (Math.random()<0.5) return {label:"あまりを 考える もんだい", q:`${n}人が ${d}人ずつ ながいすに すわります。みんな すわるには ながいすは 何きゃく いる？`, a:`${q+1}きゃく`, small:true,
+      if (Math.random()<0.5) return {label:"あまりを 考える もんだい", ex:`${n}÷${d}＝${q} あまり ${r}。あまった ${r}人も すわるので、もう 1きゃく いるよ → ${q+1}きゃく。`, q:`${n}人が ${d}人ずつ ながいすに すわります。みんな すわるには ながいすは 何きゃく いる？`, a:`${q+1}きゃく`, small:true,
         ch:makeChoices(`${q+1}きゃく`,[`${q}きゃく`,`${q+2}きゃく`,`${r}きゃく`],()=>`${rnd(2,10)}きゃく`)};
-      return {label:"あまりを 考える もんだい", q:`あめが ${n}こ あります。${d}こずつ ふくろに 入れると、${d}こ入りの ふくろは 何ふくろ できる？`, a:`${q}ふくろ`, small:true,
+      return {label:"あまりを 考える もんだい", ex:`${n}÷${d}＝${q} あまり ${r}。あまりの ${r}こでは ${d}こ入りの ふくろは できないので ${q}ふくろ。`, q:`あめが ${n}こ あります。${d}こずつ ふくろに 入れると、${d}こ入りの ふくろは 何ふくろ できる？`, a:`${q}ふくろ`, small:true,
         ch:makeChoices(`${q}ふくろ`,[`${q+1}ふくろ`,`${r}ふくろ`,`${q-1}ふくろ`],()=>`${rnd(2,10)}ふくろ`)}; },
   ]},
   {id:"u9", name:"9. 大きい数の しくみ", def:true, gens:[
     () => { const a=rnd(1,9), b=rnd(0,9), c=rnd(1,9), n=a*10000+b*1000+c*10;
-      return {label:"数の あらわし方", q:`10000を ${a}こ、1000を ${b}こ、10を ${c}こ あわせた数は？`, a:n, small:true,
+      return {label:"数の あらわし方", ex:`10000が${a}こで ${a*10000}、1000が${b}こで ${b*1000}、10が${c}こで ${c*10}。ぜんぶ たして ${n}。`, q:`10000を ${a}こ、1000を ${b}こ、10を ${c}こ あわせた数は？`, a:n, small:true,
         ch:makeChoices(n,[a*1000+b*100+c*10, a*10000+b*1000+c*100, a*10000+b*1000+c, a*100000+b*1000+c*10],()=>n+rnd(1,9)*100)}; },
     () => { const k=pick([10,100]), base=rnd(12,98)*10, up=Math.random()<0.5;
-      if (up){ const ans=base*k; return {label:"10倍・100倍", q:`${base}を ${k}倍した 数は？`, a:ans, small:true, ch:makeChoices(ans,[ans*10,ans/10,base+k,base*(k===10?100:10)],()=>ans+rnd(1,9)*10)}; }
-      const ans=base/10; return {label:"10で わった 数", q:`${base}を 10で わった 数は？`, a:ans, small:true, ch:makeChoices(ans,[base*10,ans*10+1,ans/10,base-10],()=>ans+rnd(1,9))}; },
+      if (up){ const ans=base*k; return {label:"10倍・100倍", ex:`${k}倍すると、うしろに 0を ${k===10?1:2}こ つけた 数に なるよ。${base} → ${ans}`, q:`${base}を ${k}倍した 数は？`, a:ans, small:true, ch:makeChoices(ans,[ans*10,ans/10,base+k,base*(k===10?100:10)],()=>ans+rnd(1,9)*10)}; }
+      const ans=base/10; return {label:"10で わった 数", ex:`10で わると、一のくらいの 0を 1こ とった 数に なるよ。${base} → ${ans}`, q:`${base}を 10で わった 数は？`, a:ans, small:true, ch:makeChoices(ans,[base*10,ans*10+1,ans/10,base-10],()=>ans+rnd(1,9))}; },
   ]},
   {id:"u10", name:"10. かけ算の 筆算", def:true, gens:[
     () => { const a=rnd(1,9)*pick([10,100]), b=rnd(2,9), ans=a*b;
-      return {label:"何十・何百の かけ算", q:`${a} × ${b} =`, a:ans, ch:makeChoices(ans,[ans*10,ans/10,ans+a,ans-a],()=>ans+rnd(1,9)*10)}; },
+      return {label:"何十・何百の かけ算", ex:`0を とって ${a/(a%100===0?100:10)}×${b}＝${a/(a%100===0?100:10)*b}。とった 0を ${a%100===0?2:1}こ もどして ${ans}。`, q:`${a} × ${b} =`, a:ans, ch:makeChoices(ans,[ans*10,ans/10,ans+a,ans-a],()=>ans+rnd(1,9)*10)}; },
     () => { const a=rnd(12,98), b=rnd(2,9), ans=a*b;
-      return {label:"2けた × 1けた", q:`${a} × ${b} =`, a:ans, ch:makeChoices(ans,[ans+b,ans-b,ans+10,ans-10],()=>ans+rnd(-15,15))}; },
+      return {label:"2けた × 1けた", ex:`${a}を ${Math.floor(a/10)*10}と ${a%10}に わける。${Math.floor(a/10)*10}×${b}＝${Math.floor(a/10)*10*b}、${a%10}×${b}＝${a%10*b}。あわせて ${ans}。`, q:`${a} × ${b} =`, a:ans, ch:makeChoices(ans,[ans+b,ans-b,ans+10,ans-10],()=>ans+rnd(-15,15))}; },
     () => { const a=rnd(102,987), b=rnd(2,9), ans=a*b;
-      return {label:"3けた × 1けた", q:`${a} × ${b} =`, a:ans, ch:makeChoices(ans,[ans+10,ans-10,ans+100,ans-100],()=>ans+rnd(-30,30))}; },
+      return {label:"3けた × 1けた", ex:`${a}を ${Math.floor(a/100)*100}と ${a%100}に わける。${Math.floor(a/100)*100}×${b}＝${Math.floor(a/100)*100*b}、${a%100}×${b}＝${a%100*b}。あわせて ${ans}。`, q:`${a} × ${b} =`, a:ans, ch:makeChoices(ans,[ans+10,ans-10,ans+100,ans-100],()=>ans+rnd(-30,30))}; },
   ]},
   {id:"u11", name:"11. 大きい数の わり算・分数と わり算", def:true, gens:[
     () => { const d=rnd(2,4), t=rnd(1,Math.floor(9/d)), o=rnd(0,Math.floor(9/d)), q=t*10+o, n=q*d;
-      return {label:"大きい数の わり算", q:`${n} ÷ ${d} =`, a:q, ch:makeChoices(q,[q+10,q-1,q+1,t+o],()=>q+rnd(-12,12))}; },
+      return {label:"大きい数の わり算", ex:`${n}を ${t*10*d}と ${o*d}に わける。${t*10*d}÷${d}＝${t*10}、${o*d}÷${d}＝${o}。あわせて ${q}。`, q:`${n} ÷ ${d} =`, a:q, ch:makeChoices(q,[q+10,q-1,q+1,t+o],()=>q+rnd(-12,12))}; },
     () => { const d=rnd(2,6), k=rnd(2,9), n=d*k;
-      return {label:"分数と わり算", q:`${n}の 1/${d}は いくつ？`, a:k, ch:makeChoices(k,[n*d,k+1,k-1,n-d],()=>rnd(1,12))}; },
+      return {label:"分数と わり算", ex:`${n}の 1/${d}は、${n}を ${d}つに 同じに わけた 1つぶん。${n}÷${d}＝${k}。`, q:`${n}の 1/${d}は いくつ？`, a:k, ch:makeChoices(k,[n*d,k+1,k-1,n-d],()=>rnd(1,12))}; },
   ]},
   {id:"u12", name:"12. 円と 球", def:true, gens:[
     () => { const r=rnd(2,15);
-      if (Math.random()<0.5) return {label:"円", q:`半径が ${r}cmの 円の 直径は？`, a:`${r*2}cm`, small:true, ch:makeChoices(`${r*2}cm`,[`${r}cm`,`${r*3}cm`,`${r*4}cm`,`${r+2}cm`],()=>`${rnd(2,30)}cm`)};
-      return {label:"円", q:`直径が ${r*2}cmの 円の 半径は？`, a:`${r}cm`, small:true, ch:makeChoices(`${r}cm`,[`${r*2}cm`,`${r*4}cm`,`${r+2}cm`,`${r-1}cm`],()=>`${rnd(2,30)}cm`)}; },
+      if (Math.random()<0.5) return {label:"円", ex:`直径は 半径の 2つぶん。${r}×2＝${r*2}cm。`, q:`半径が ${r}cmの 円の 直径は？`, a:`${r*2}cm`, small:true, ch:makeChoices(`${r*2}cm`,[`${r}cm`,`${r*3}cm`,`${r*4}cm`,`${r+2}cm`],()=>`${rnd(2,30)}cm`)};
+      return {label:"円", ex:`半径は 直径の 半分。${r*2}÷2＝${r}cm。`, q:`直径が ${r*2}cmの 円の 半径は？`, a:`${r}cm`, small:true, ch:makeChoices(`${r}cm`,[`${r*2}cm`,`${r*4}cm`,`${r+2}cm`,`${r-1}cm`],()=>`${rnd(2,30)}cm`)}; },
     () => { const r=rnd(3,9);
-      return {label:"球", q:`直径 ${r*2}cmの ボールが 3こ、はこに ぴったり 1れつに ならんでいます。はこの 長さは？`, a:`${r*6}cm`, small:true,
+      return {label:"球", ex:`ボール1この はばは 直径の ${r*2}cm。3こ ならぶので ${r*2}×3＝${r*6}cm。`, q:`直径 ${r*2}cmの ボールが 3こ、はこに ぴったり 1れつに ならんでいます。はこの 長さは？`, a:`${r*6}cm`, small:true,
         ch:makeChoices(`${r*6}cm`,[`${r*3}cm`,`${r*2}cm`,`${r*4}cm`],()=>`${rnd(10,60)}cm`)}; },
   ]},
   {id:"u13", name:"13. 小数", def:true, gens:[
     () => { const n=rnd(11,59);
-      if (Math.random()<0.5) return {label:"小数の しくみ", q:`0.1を ${n}こ あつめた 数は？`, a:tenths(n), small:true, ch:makeChoices(tenths(n),[String(n),tenths(n*10),(n/100).toString(),tenths(n+1)],()=>tenths(rnd(5,90)))};
-      return {label:"小数の しくみ", q:`${tenths(n)}は 0.1を 何こ あつめた 数？`, a:`${n}こ`, small:true, ch:makeChoices(`${n}こ`,[`${Math.floor(n/10)}こ`,`${n%10}こ`,`${n*10}こ`,`${n+1}こ`],()=>`${rnd(5,90)}こ`)}; },
+      if (Math.random()<0.5) return {label:"小数の しくみ", ex:`0.1が 10こで 1。${n}こは 1が ${Math.floor(n/10)}こと 0.1が ${n%10}こ → ${tenths(n)}。`, q:`0.1を ${n}こ あつめた 数は？`, a:tenths(n), small:true, ch:makeChoices(tenths(n),[String(n),tenths(n*10),(n/100).toString(),tenths(n+1)],()=>tenths(rnd(5,90)))};
+      return {label:"小数の しくみ", ex:`${tenths(n)}は 1が ${Math.floor(n/10)}こ（0.1が ${Math.floor(n/10)*10}こ）と 0.1が ${n%10}こ。あわせて ${n}こ。`, q:`${tenths(n)}は 0.1を 何こ あつめた 数？`, a:`${n}こ`, small:true, ch:makeChoices(`${n}こ`,[`${Math.floor(n/10)}こ`,`${n%10}こ`,`${n*10}こ`,`${n+1}こ`],()=>`${rnd(5,90)}こ`)}; },
     () => { const a=rnd(11,69), b=rnd(11,49), add=Math.random()<0.5;
       const x=add?a:Math.max(a,b)+(a===b?5:0), y=add?b:Math.min(a,b), ans=add?x+y:x-y;
-      return {label:"小数の たし算・ひき算", q:`${tenths(x)} ${add?"+":"−"} ${tenths(y)} =`, a:tenths(ans),
+      return {label:"小数の たし算・ひき算", ex:`小数点の いちを そろえて 計算しよう。0.1が ${x}こ ${add?"＋":"−"} ${y}こ ＝ ${ans}こ → ${tenths(ans)}。`, q:`${tenths(x)} ${add?"+":"−"} ${tenths(y)} =`, a:tenths(ans),
         ch:makeChoices(tenths(ans),[tenths(ans+10),tenths(ans-1),tenths(ans+1),String(ans)],()=>tenths(ans+rnd(-15,15)))}; },
     () => { const set=new Set(); while(set.size<4) set.add(rnd(1,29)); const arr=[...set].map(tenths), mx=tenths(Math.max(...set));
-      return {label:"小数の 大きさ", q:`いちばん 大きい 数は どれ？`, a:mx, ch:shuffle(arr)}; },
+      return {label:"小数の 大きさ", ex:`まず 一のくらいを くらべて、同じなら 0.1のくらいを くらべよう。いちばん 大きいのは ${mx}。`, q:`いちばん 大きい 数は どれ？`, a:mx, ch:shuffle(arr)}; },
   ]},
   {id:"u14", name:"14. 重さの たんい", def:true, gens:[
     () => { const kg=rnd(1,5), g=rnd(1,9)*100, ans=`${kg*1000+g}g`;
-      return {label:"重さの たんい", q:`${kg}kg${g}g は 何g？`, a:ans, small:true, ch:makeChoices(ans,[`${kg*100+g}g`,`${kg}${g}g`,`${kg*1000+g/10}g`,`${kg*1000}g`],()=>`${rnd(1,5)*1000+rnd(1,9)*100}g`)}; },
+      return {label:"重さの たんい", ex:`1kg＝1000g。${kg}kg＝${kg*1000}g。${g}gを たして ${ans}。`, q:`${kg}kg${g}g は 何g？`, a:ans, small:true, ch:makeChoices(ans,[`${kg*100+g}g`,`${kg}${g}g`,`${kg*1000+g/10}g`,`${kg*1000}g`],()=>`${rnd(1,5)*1000+rnd(1,9)*100}g`)}; },
     () => { const kg=rnd(1,5), g=rnd(1,9)*100, ans=`${kg}kg${g}g`;
-      return {label:"重さの たんい", q:`${kg*1000+g}g は 何kg何g？`, a:ans, small:true, ch:makeChoices(ans,[`${kg*10}kg${g}g`,`${kg}kg${g/100}g`,`${kg+1}kg${g}g`,`${kg}kg`],()=>`${rnd(1,5)}kg${rnd(1,9)*100}g`)}; },
+      return {label:"重さの たんい", ex:`1000g＝1kg。${kg*1000+g}gは ${kg*1000}g（${kg}kg）と ${g}g → ${ans}。`, q:`${kg*1000+g}g は 何kg何g？`, a:ans, small:true, ch:makeChoices(ans,[`${kg*10}kg${g}g`,`${kg}kg${g/100}g`,`${kg+1}kg${g}g`,`${kg}kg`],()=>`${rnd(1,5)}kg${rnd(1,9)*100}g`)}; },
     () => { const t=rnd(1,6), ans=`${t*1000}kg`;
-      return {label:"重さの たんい", q:`${t}t は 何kg？`, a:ans, small:true, ch:makeChoices(ans,[`${t*100}kg`,`${t*10}kg`,`${t*10000}kg`],()=>`${rnd(1,9)*1000}kg`)}; },
+      return {label:"重さの たんい", ex:`1t＝1000kg。${t}×1000＝${t*1000}kg。`, q:`${t}t は 何kg？`, a:ans, small:true, ch:makeChoices(ans,[`${t*100}kg`,`${t*10}kg`,`${t*10000}kg`],()=>`${rnd(1,9)*1000}kg`)}; },
   ]},
 ];
 
@@ -727,29 +731,29 @@ const UNITS3 = [
 const GEN5 = [
   () => { // 小数×整数
     const x=rnd(11,99), n=rnd(2,9), r=x*n, s=v=>String(v/10);
-    return {label:"小数のかけざん", q:`${x/10} × ${n} =`, a:s(r), ch:makeChoices(s(r),[String(r/100),String(r),s(r+n),s(r-10)],()=>s(r+rnd(-20,20)))};
+    return {label:"小数のかけざん", ex:`0.1が ${x}こ と 考えて ${x}×${n}＝${r}。0.1が ${r}こ なので ${s(r)}。`, q:`${x/10} × ${n} =`, a:s(r), ch:makeChoices(s(r),[String(r/100),String(r),s(r+n),s(r-10)],()=>s(r+rnd(-20,20)))};
   },
   () => { // 分母のちがう分数のたし算
     const pairs=[[2,3],[3,4],[2,5],[4,6],[2,4],[3,6],[3,5],[2,7]];
     const [d1,d2]=pick(pairs), n=d1+d2, d=d1*d2, ans=frac(n,d);
-    return {label:"分数のたしざん", q:`1/${d1} + 1/${d2} =`, a:ans,
+    return {label:"分数のたしざん", ex:`分母を ${d}に そろえる（通分）。1/${d1}＝${d2}/${d}、1/${d2}＝${d1}/${d}。たして ${n}/${d}${ans!==n+"/"+d?"、約分して "+ans:""}。`, q:`1/${d1} + 1/${d2} =`, a:ans,
       ch:makeChoices(ans,[frac(2,d1+d2), frac(1,d1+d2), frac(n+1,d), frac(2,d)],()=>frac(rnd(1,9),rnd(10,15)))};
   },
   () => { // 割合
     const base=pick([200,300,400,500,600,800,1000,1200]), p=pick([10,20,25,30,40,50,75]), ans=base*p/100;
-    return {label:"わりあい", q:`${base}円の ${p}% は 何円？`, a:ans, small:true,
+    return {label:"わりあい", ex:`${p}%は ${p/100}。${base}×${p/100}＝${ans}円。`, q:`${base}円の ${p}% は 何円？`, a:ans, small:true,
       ch:makeChoices(ans,[base-ans, ans*2, base*p/10, ans+base/10],()=>ans+rnd(-5,5)*10)};
   },
   () => { // 平均
     const k=pick([3,4]), avg=rnd(4,15), arr=[];
     let rest=avg*k; for(let i=0;i<k-1;i++){const v=rnd(Math.max(1,avg-4),avg+4); arr.push(v); rest-=v;}
     if (rest<1) return GEN5[3](); arr.push(rest);
-    return {label:"へいきん", q:`${arr.join("、")} の へいきんは？`, a:avg, small:true,
+    return {label:"へいきん", ex:`へいきん＝ごうけい÷こすう。(${arr.join("＋")})÷${k}＝${avg*k}÷${k}＝${avg}。`, q:`${arr.join("、")} の へいきんは？`, a:avg, small:true,
       ch:makeChoices(avg,[avg+1,avg-1,avg*k,avg+2],()=>avg+rnd(-4,4))};
   },
   () => { // 三角形の面積
     const b=rnd(3,12), h=rnd(2,10)*2, ans=b*h/2;
-    return {label:"三角形の面積", q:`底辺${b}cm 高さ${h}cm の 三角形は 何cm²？`, a:ans, small:true,
+    return {label:"三角形の面積", ex:`三角形の 面積＝底辺×高さ÷2。${b}×${h}÷2＝${ans}cm²。`, q:`底辺${b}cm 高さ${h}cm の 三角形は 何cm²？`, a:ans, small:true,
       ch:makeChoices(ans,[b*h, ans+b, ans-h, (b+h)*2],()=>ans+rnd(-6,6))};
   },
 ];
@@ -759,82 +763,82 @@ const UNITS5 = [
   {id:"dec",  name:"1学期の ふくしゅう（小数の かけ算）", def:false, gens:[GEN5[0]]},
   {id:"v7", name:"7. 図形の 角", def:true, gens:[
     () => { let a=rnd(30,90), b=rnd(30,180-a-20); const ans=180-a-b;
-      return {label:"三角形の 角", q:`三角形の 2つの 角が ${a}°と ${b}°。のこりの 角は？`, a:`${ans}°`, small:true,
+      return {label:"三角形の 角", ex:`三角形の 3つの 角を たすと 180°。180−${a}−${b}＝${ans}°。`, q:`三角形の 2つの 角が ${a}°と ${b}°。のこりの 角は？`, a:`${ans}°`, small:true,
         ch:makeChoices(`${ans}°`,[`${360-a-b}°`,`${ans+10}°`,`${a+b}°`,`${ans-10}°`],()=>`${rnd(20,120)}°`)}; },
     () => { const a=rnd(60,120), b=rnd(60,110), c=rnd(60,100), ans=360-a-b-c;
-      return {label:"四角形の 角", q:`四角形の 3つの 角が ${a}°、${b}°、${c}°。のこりの 角は？`, a:`${ans}°`, small:true,
+      return {label:"四角形の 角", ex:`四角形の 4つの 角を たすと 360°。360−${a}−${b}−${c}＝${ans}°。`, q:`四角形の 3つの 角が ${a}°、${b}°、${c}°。のこりの 角は？`, a:`${ans}°`, small:true,
         ch:makeChoices(`${ans}°`,[`${180-(ans>180?0:ans)}°`,`${ans+10}°`,`${a+b+c-180}°`,`${ans-20}°`],()=>`${rnd(30,150)}°`)}; },
     () => { const n=rnd(5,8), ans=180*(n-2), nm={5:"五",6:"六",7:"七",8:"八"}[n];
-      return {label:"多角形の 角", q:`${nm}角形の 角の 大きさの 和は？`, a:`${ans}°`, small:true,
+      return {label:"多角形の 角", ex:`${nm}角形は 1つの ちょう点から 線を ひくと 三角形が ${n-2}こ できる。180×${n-2}＝${ans}°。`, q:`${nm}角形の 角の 大きさの 和は？`, a:`${ans}°`, small:true,
         ch:makeChoices(`${ans}°`,[`${180*n}°`,`${ans+180}°`,`${ans-180}°`,`${90*n}°`],()=>`${rnd(3,10)*180}°`)}; },
   ]},
   {id:"v8", name:"8. 偶数と 奇数、倍数と 約数", def:true, gens:[
     () => { const set=new Set(); while(set.size<3) set.add(rnd(5,99)|1); const ev=rnd(6,98)&~1, ans=String(ev);
-      return {label:"偶数と 奇数", q:`偶数は どれ？`, a:ans, ch:shuffle([ans,...[...set].map(String)])}; },
+      return {label:"偶数と 奇数", ex:`2で わりきれる 数が 偶数。一のくらいが 0・2・4・6・8 なら 偶数。${ans}が 偶数だよ。`, q:`偶数は どれ？`, a:ans, ch:shuffle([ans,...[...set].map(String)])}; },
     () => { const p=pick([[2,3],[3,4],[4,6],[6,8],[4,5],[6,9],[8,12],[3,5]]), g=gcd(p[0],p[1]), ans=p[0]*p[1]/g;
-      return {label:"最小公倍数", q:`${p[0]}と ${p[1]}の 最小公倍数は？`, a:ans, small:true,
+      return {label:"最小公倍数", ex:`${p[0]}の 倍数と ${p[1]}の 倍数を ならべて、いちばん 小さい 同じ 数を さがそう → ${ans}。`, q:`${p[0]}と ${p[1]}の 最小公倍数は？`, a:ans, small:true,
         ch:makeChoices(ans,[p[0]*p[1]===ans?ans*2:p[0]*p[1], g, ans+p[0], p[0]+p[1]],()=>ans+rnd(1,6)*2)}; },
     () => { const p=pick([[12,18],[8,12],[16,24],[15,20],[18,24],[12,16],[9,15],[20,30]]), ans=gcd(p[0],p[1]);
-      return {label:"最大公約数", q:`${p[0]}と ${p[1]}の 最大公約数は？`, a:ans, small:true,
+      return {label:"最大公約数", ex:`${p[0]}も ${p[1]}も わりきれる 数の うち、いちばん 大きい 数 → ${ans}。`, q:`${p[0]}と ${p[1]}の 最大公約数は？`, a:ans, small:true,
         ch:makeChoices(ans,[ans*2, ans/2, p[0]*p[1]/ans, p[1]-p[0], 1],()=>rnd(2,12))}; },
     () => { const n=pick([12,18,16,20,24,15]), ds=[]; for(let i=1;i<=n;i++) if(n%i===0) ds.push(i);
       const ans=`${ds.length}こ`;
-      return {label:"約数", q:`${n}の 約数は 何こ ある？`, a:ans, small:true, ch:makeChoices(ans,[`${ds.length-1}こ`,`${ds.length+1}こ`,`${ds.length-2}こ`],()=>`${rnd(2,9)}こ`)}; },
+      return {label:"約数", ex:`${n}を わりきれる 数は ${ds.join("、")}。ぜんぶで ${ds.length}こ。`, q:`${n}の 約数は 何こ ある？`, a:ans, small:true, ch:makeChoices(ans,[`${ds.length-1}こ`,`${ds.length+1}こ`,`${ds.length-2}こ`],()=>`${rnd(2,9)}こ`)}; },
   ]},
   {id:"v9", name:"9. 分数と 小数、整数の 関係", def:true, gens:[
     () => { const a=rnd(1,8), b=rnd(a+1,9), ans=`${a}/${b}`;
-      return {label:"わり算と 分数", q:`${a} ÷ ${b} を 分数で あらわすと？`, a:ans, small:true,
+      return {label:"わり算と 分数", ex:`わり算の こたえは 分数で あらわせる。□÷○＝□/○ なので ${a}÷${b}＝${a}/${b}。`, q:`${a} ÷ ${b} を 分数で あらわすと？`, a:ans, small:true,
         ch:makeChoices(ans,[`${b}/${a}`,`${a}/${b+1}`,`${a+1}/${b}`],()=>`${rnd(1,8)}/${rnd(9,12)}`)}; },
     () => { const p=pick([[1,2,"0.5"],[1,4,"0.25"],[3,4,"0.75"],[1,5,"0.2"],[2,5,"0.4"],[3,5,"0.6"],[4,5,"0.8"],[7,10,"0.7"],[3,10,"0.3"],[9,10,"0.9"]]);
-      return {label:"分数を 小数に", q:`${p[0]}/${p[1]} を 小数で あらわすと？`, a:p[2], small:true,
+      return {label:"分数を 小数に", ex:`分数は 分子÷分母で 小数に なる。${p[0]}÷${p[1]}＝${p[2]}。`, q:`${p[0]}/${p[1]} を 小数で あらわすと？`, a:p[2], small:true,
         ch:makeChoices(p[2],[String(p[0]/10),String((p[0]+p[1])/10),String(p[0]/100),String(p[1]/10)],()=>String(rnd(1,9)/10))}; },
     () => { const n=rnd(1,9), ans=frac(n,10), dec=String(n/10);
-      return {label:"小数を 分数に", q:`${dec} を 分数で あらわすと？`, a:ans, small:true,
+      return {label:"小数を 分数に", ex:`${dec}は 0.1が ${n}こ。0.1＝1/10 なので ${n}/10${ans!==n+"/10"?"、約分して "+ans:""}。`, q:`${dec} を 分数で あらわすと？`, a:ans, small:true,
         ch:makeChoices(ans,[`${n}/100`,`1/${n}`,`10/${n}`,frac(n+1,10)],()=>`${rnd(1,9)}/100`)}; },
   ]},
   {id:"v10", name:"10. 分数の たし算と ひき算（約分・通分）", def:true, gens:[
     GEN5[1],
     () => { const d=pick([6,8,9,10,12,14,15,16,18]), k=pick([2,3,4,5].filter(x=>d%x===0)), n=k*rnd(1,d/k-1), ans=frac(n,d);
-      return {label:"約分", q:`${n}/${d} を 約分すると？`, a:ans, small:true,
+      return {label:"約分", ex:`分母と 分子を 同じ 数で わる（約分）。${n}と ${d}を ${gcd(n,d)}で わって ${ans}。`, q:`${n}/${d} を 約分すると？`, a:ans, small:true,
         ch:makeChoices(ans,[`${n/k}/${d}`,`${n}/${d/k}`,frac(n+k,d),frac(n,d+k)],()=>`${rnd(1,5)}/${rnd(6,9)}`)}; },
     () => { const p=pick([[2,3],[3,4],[2,5],[4,6],[3,5],[4,5],[5,6],[3,8]]), a=rnd(1,p[0]-1)||1, b=rnd(1,p[1]-1);
       const n=a*p[1]-b*p[0]; if (n<=0) return UNITS5[4].gens[2](); const ans=frac(n,p[0]*p[1]);
-      return {label:"分数の ひき算", q:`${a}/${p[0]} − ${b}/${p[1]} =`, a:ans,
+      return {label:"分数の ひき算", ex:`通分して 分母を ${p[0]*p[1]}に そろえる。${a*p[1]}/${p[0]*p[1]} − ${b*p[0]}/${p[0]*p[1]} ＝ ${n}/${p[0]*p[1]}${ans!==n+"/"+(p[0]*p[1])?"、約分して "+ans:""}。`, q:`${a}/${p[0]} − ${b}/${p[1]} =`, a:ans,
         ch:makeChoices(ans,[frac(Math.abs(a-b)||1,Math.abs(p[1]-p[0])||2),frac(n+1,p[0]*p[1]),frac(a+b,p[0]+p[1]),frac(n,p[0]+p[1])],()=>frac(rnd(1,9),rnd(10,24)))}; },
     () => { const m=pick([10,12,15,20,30,40,45,50]), ans=frac(m,60);
-      return {label:"時間と 分数", q:`${m}分は 何時間？（分数で）`, a:ans+"時間", small:true,
+      return {label:"時間と 分数", ex:`1時間＝60分。${m}分は ${m}/60時間。約分して ${ans}時間。`, q:`${m}分は 何時間？（分数で）`, a:ans+"時間", small:true,
         ch:makeChoices(ans+"時間",[`${m}/100時間`,frac(m,100)+"時間",`1/${m}時間`,frac(m+5,60)+"時間"],()=>`${rnd(1,5)}/${rnd(6,12)}時間`)}; },
   ]},
   {id:"v11", name:"11. 平均", def:true, gens:[
     GEN5[3],
     () => { const avg=rnd(3,12)*10, k=rnd(5,30), ans=avg*k;
-      return {label:"平均の 利用", q:`たまご1こ 平均 ${avg/10*6}g。${k}こでは およそ 何g？`, a:`${avg/10*6*k}g`, small:true,
+      return {label:"平均の 利用", ex:`平均×こすう＝ごうけい。${avg/10*6}×${k}＝${avg/10*6*k}g。`, q:`たまご1こ 平均 ${avg/10*6}g。${k}こでは およそ 何g？`, a:`${avg/10*6*k}g`, small:true,
         ch:makeChoices(`${avg/10*6*k}g`,[`${avg/10*6+k}g`,`${avg/10*6*(k+1)}g`,`${avg/10*6*(k-1)}g`],()=>`${rnd(100,900)}g`)}; },
   ]},
   {id:"v12", name:"12. 単位量あたりの 大きさ（こみぐあい・速さ）", def:true, gens:[
     () => { const a=pick([10,12,15,20,25]), per=rnd(2,6), n=a*per;
-      return {label:"こみぐあい", q:`${a}m²の へやに ${n}人。1m²あたり 何人？`, a:`${per}人`, small:true,
+      return {label:"こみぐあい", ex:`1m²あたりの 人数＝人数÷面積。${n}÷${a}＝${per}人。`, q:`${a}m²の へやに ${n}人。1m²あたり 何人？`, a:`${per}人`, small:true,
         ch:makeChoices(`${per}人`,[`${n-a}人`,`${per+1}人`,`${a*n}人`,`${per*2}人`],()=>`${rnd(1,9)}人`)}; },
     () => { const v=pick([40,50,60,80,45,70]), t=rnd(2,5), d=v*t;
-      return {label:"速さ", q:`${d}kmを ${t}時間で 走る 車の 時速は？`, a:`時速${v}km`, small:true,
+      return {label:"速さ", ex:`速さ＝道のり÷時間。${d}÷${t}＝${v} → 時速${v}km。`, q:`${d}kmを ${t}時間で 走る 車の 時速は？`, a:`時速${v}km`, small:true,
         ch:makeChoices(`時速${v}km`,[`時速${d}km`,`時速${v+10}km`,`時速${v*2}km`,`時速${d-v}km`],()=>`時速${rnd(3,9)*10}km`)}; },
     () => { const v=pick([4,5,60,80,250,300]), t=rnd(2,6), u=v<10?"時速":"分速", un=v<10?"km":"m", tu=v<10?"時間":"分";
-      return {label:"道のり", q:`${u}${v}${un}で ${t}${tu} 進むと 何${un}？`, a:`${v*t}${un}`, small:true,
+      return {label:"道のり", ex:`道のり＝速さ×時間。${v}×${t}＝${v*t}${un}。`, q:`${u}${v}${un}で ${t}${tu} 進むと 何${un}？`, a:`${v*t}${un}`, small:true,
         ch:makeChoices(`${v*t}${un}`,[`${v+t}${un}`,`${v*(t+1)}${un}`,`${v*t*10}${un}`],()=>`${v*rnd(1,9)}${un}`)}; },
     () => { const v=pick([50,60,70,80]), t=rnd(3,8), d=v*t;
-      return {label:"時間", q:`分速${v}mで ${d}m 歩くと 何分？`, a:`${t}分`, small:true,
+      return {label:"時間", ex:`時間＝道のり÷速さ。${d}÷${v}＝${t}分。`, q:`分速${v}mで ${d}m 歩くと 何分？`, a:`${t}分`, small:true,
         ch:makeChoices(`${t}分`,[`${t+1}分`,`${t-1}分`,`${d-v}分`,`${t*10}分`],()=>`${rnd(2,12)}分`)}; },
   ]},
   {id:"v13", name:"13. 四角形と 三角形の 面積", def:true, gens:[
     () => { const b=rnd(3,15), h=rnd(2,12), ans=b*h;
-      return {label:"平行四辺形の 面積", q:`底辺${b}cm 高さ${h}cm の 平行四辺形は 何cm²？`, a:`${ans}cm²`, small:true,
+      return {label:"平行四辺形の 面積", ex:`平行四辺形の 面積＝底辺×高さ。${b}×${h}＝${ans}cm²。`, q:`底辺${b}cm 高さ${h}cm の 平行四辺形は 何cm²？`, a:`${ans}cm²`, small:true,
         ch:makeChoices(`${ans}cm²`,[`${ans/2}cm²`,`${(b+h)*2}cm²`,`${ans+b}cm²`,`${b+h}cm²`],()=>`${rnd(10,150)}cm²`)}; },
     () => { const q=GEN5[4](); q.a=q.a+"cm²"; q.ch=q.ch.map(c=>c+"cm²"); return q; },
     () => { const a=rnd(2,8), b=a+rnd(2,6), h=rnd(1,6)*2, ans=(a+b)*h/2;
-      return {label:"台形の 面積", q:`上底${a}cm 下底${b}cm 高さ${h}cm の 台形は 何cm²？`, a:`${ans}cm²`, small:true,
+      return {label:"台形の 面積", ex:`台形の 面積＝(上底＋下底)×高さ÷2。(${a}＋${b})×${h}÷2＝${ans}cm²。`, q:`上底${a}cm 下底${b}cm 高さ${h}cm の 台形は 何cm²？`, a:`${ans}cm²`, small:true,
         ch:makeChoices(`${ans}cm²`,[`${(a+b)*h}cm²`,`${a*b*h/2}cm²`,`${ans+h}cm²`,`${b*h}cm²`],()=>`${rnd(10,100)}cm²`)}; },
     () => { const x=rnd(2,8)*2, y=rnd(3,10), ans=x*y/2;
-      return {label:"ひし形の 面積", q:`対角線が ${x}cmと ${y}cmの ひし形は 何cm²？`, a:`${ans}cm²`, small:true,
+      return {label:"ひし形の 面積", ex:`ひし形の 面積＝対角線×対角線÷2。${x}×${y}÷2＝${ans}cm²。`, q:`対角線が ${x}cmと ${y}cmの ひし形は 何cm²？`, a:`${ans}cm²`, small:true,
         ch:makeChoices(`${ans}cm²`,[`${x*y}cm²`,`${(x+y)*2}cm²`,`${ans+x}cm²`],()=>`${rnd(10,80)}cm²`)}; },
   ]},
   {id:"pct",  name:"わりあい（百分率）※3学期", def:false, gens:[GEN5[2]]},
@@ -920,9 +924,11 @@ function kanjiQ(g,used){
   let others=shuffle(kanjiList(g).filter(x=>x[1]!==r).map(x=>x[1]));
   // ことばを へらしすぎて えらぶ ものが 足りないときは、もとの リストから かりる
   if (others.length<3) others=others.concat(shuffle(KANJI[g].filter(x=>x[1]!==r).map(x=>x[1])));
-  return {label:"かんじの よみかた", q:w, a:r, ch:shuffle([r,...[...new Set(others)].slice(0,3)]), kanji:true, w};
+  return {label:"かんじの よみかた", q:w, a:r, ex:`「${w}」は「${r}」と よむよ。声に 出して 3回 よんでみよう。`, ch:shuffle([r,...[...new Set(others)].slice(0,3)]), kanji:true, w};
 }
 // 問題を表示する共通関数（育成・対戦で使う）
+// まちがえた ときの かんたんな かいせつ
+function exHTML(q){ return q.ex ? `<div class="exp"><b>💡 かいせつ</b>${q.kanji?esc(q.ex):fmt(q.ex)}</div>` : ""; }
 function renderQ(q, ids, onPick){
   $(ids.label).textContent=q.label;
   $(ids.text).className="qtext"+(q.kanji?" kanjiq":q.small?" small":"");
@@ -1306,9 +1312,11 @@ function answerS(c,btn){
   const exTxt = ex ? `　${esc(m.name)} +${ex}EXP` : "";
   S.combo=ok?(S.combo||0)+1:0;
   if (ok){ sOK(S.combo); SE.coin(.3); u.coins++; u.correct++; S.earned++; refreshCoins(true); $("sFb").className="feedback ok"; $("sFb").innerHTML="せいかい！ +1コイン"+exTxt; }
-  else { sNG(); btn.classList.add("ng"); $("sFb").className="feedback ng"; $("sFb").innerHTML=`ざんねん… こたえは ${fmt(S.q.a)}`+exTxt; }
+  else { sNG(); btn.classList.add("ng"); $("sFb").className="feedback ng"; $("sFb").innerHTML=`ざんねん… こたえは ${fmt(S.q.a)}`+exTxt+exHTML(S.q); }
   persist(); S.res.push(ok); S.i++;
-  timer=setTimeout(()=>S.i<STUDY_N?nextS():endStudy(), ok?1000:2200);
+  const go=()=>{ clearTimeout(timer); S.i<STUDY_N?nextS():endStudy(); };
+  if (ok || !S.q.ex) timer=setTimeout(go, ok?1000:2200);
+  else { $("sFb").insertAdjacentHTML("beforeend",'<button class="btn main exnext" id="exNext">わかった！ つぎへ</button>'); $("exNext").onclick=()=>{ SE.tap(); go(); }; }
 }
 function endStudy(){
   const u=U(), okN=S.res.filter(Boolean).length, perfect=okN===STUDY_N, m=u.pal;
@@ -2046,7 +2054,7 @@ async function answerO(c,btn){
   const dmg = ok ? O.r[me].atk+(fast?4:0) : 0;
   palGain(u.pal,ok,fast,!!q.kanji);                        // たいせんでも けいけんちが はいる
   if (ok){ sOK(); $("olFb").className="feedback ok"; $("olFb").textContent=`せいかい！ ${dmg} ダメージ${fast?"（はやわざ）":""}`; }
-  else { sNG(); btn.classList.add("ng"); $("olFb").className="feedback ng"; $("olFb").innerHTML=`こうげき しっぱい… こたえは ${fmt(q.a)}`; }
+  else { sNG(); btn.classList.add("ng"); $("olFb").className="feedback ng"; $("olFb").innerHTML=`こうげき しっぱい… こたえは ${fmt(q.a)}`+exHTML(q); }
   persist(); O.q=null;
   await O.ref.transaction(r=>{
     if (!r || r.turn!==me || r.state!=="battle") return;
