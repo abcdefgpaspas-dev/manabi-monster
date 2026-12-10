@@ -253,6 +253,27 @@ button.stk{font-weight:inherit;cursor:pointer}
 .exp{margin-top:8px;text-align:left;background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:8px 12px;font-weight:700;font-size:.95rem;line-height:1.7;color:var(--ink)}
 .exp b{display:block;font-size:.8rem;color:var(--muted)}
 .exnext{width:100%;margin-top:10px}
+
+/* ===== こうかんの 演出 ===== */
+.ts{position:fixed;inset:0;z-index:60;overflow:hidden;background:radial-gradient(circle at 50% 45%,#5b3fd8,#1b1440 70%);cursor:pointer;-webkit-user-select:none;user-select:none}
+.ts-rays{position:absolute;left:50%;top:45%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;opacity:.22;
+  background:repeating-conic-gradient(from 0deg,#fff 0 6deg,transparent 6deg 18deg);animation:tsspin 12s linear infinite}
+@keyframes tsspin{to{transform:rotate(360deg)}}
+.ts-title{position:absolute;left:0;right:0;top:9%;text-align:center;font-family:var(--display);font-size:clamp(1.8rem,8vw,2.6rem);color:#ffe066;text-shadow:0 3px 0 #2b1a6b,0 0 18px #ffd43b88;letter-spacing:.06em}
+.ts-skip{position:absolute;left:0;right:0;bottom:4%;text-align:center;color:#fff9;font-weight:800;font-size:.85rem}
+.ts-card{position:absolute;left:50%;top:45%;width:clamp(120px,34vw,170px);aspect-ratio:3/4;perspective:800px}
+.ts-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .35s ease}
+.ts-in.back{transform:rotateY(180deg)}
+.ts-f,.ts-b{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:4px solid var(--rc,#fff)}
+.ts-f{background:#fffdf6;box-shadow:0 0 0 3px #1d2a30,0 8px 0 #0005}
+.ts-f b{font-weight:800;font-size:.85rem;color:#1d2a30;text-align:center;line-height:1.2;padding:0 6px}
+.ts-f .mon{width:78%;height:auto}
+.ts-b{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#ffd43b 0 14px,#ffa94d 14px 28px);box-shadow:0 0 0 3px #1d2a30,0 8px 0 #0005;font-family:var(--display);font-size:3.4rem;color:#fff;-webkit-text-stroke:2px #8a4b00}
+.ts-card.glow .ts-f{box-shadow:0 0 0 3px #1d2a30,0 0 28px 10px var(--rc),0 0 70px 20px var(--rc)}
+.ts-lb{position:absolute;left:50%;transform:translateX(-50%);bottom:-34px;white-space:nowrap;font-weight:800;color:#fff;font-size:.9rem;background:#0006;border-radius:999px;padding:2px 12px}
+.ts-p{position:absolute;left:50%;top:45%;pointer-events:none;border-radius:3px}
+.ts-flash{position:absolute;inset:0;background:#fff;pointer-events:none}
+.ts-new{position:absolute;left:50%;top:-20px;transform:translateX(-50%) rotate(-8deg);background:#ff3b6b;color:#fff;font-family:var(--display);font-size:1.3rem;padding:2px 12px;border-radius:10px;border:3px solid #fff;box-shadow:0 4px 0 #0004}
 /* たいせん */
 /* ===== バトル画面（こうげきシーン） ===== */
 .bf{--sky1:#bfe6ff;--sky2:#eaf7ff;--ground:#9fd67a;--ground2:#7cbf58;--hpok:#40c057;--hpmid:#fab005;--hplow:#fa5252;
@@ -1621,14 +1642,75 @@ function renderLocal(){
 $("lDo").onclick=()=>{
   if (!LT.arm){ LT.arm=true; renderLocal(); return; }
   const other=LT.o, A=save.users[cur], Bu=save.users[other];
-  removeMon(A,LT.a); removeMon(Bu,LT.b); const na=addMon(A,LT.b), nb=addMon(Bu,LT.a); persist(); sWin();
+  removeMon(A,LT.a); removeMon(Bu,LT.b); const na=addMon(A,LT.b), nb=addMon(Bu,LT.a); persist();
   const n=names();
-  overlay(`<h2>こうかん せいりつ！</h2>
+  tradeScene({L:{no:LT.a, who:n[cur], getNew:nb}, R:{no:LT.b, who:n[other], getNew:na}}).then(()=>{ overlay(`<h2>こうかん せいりつ！</h2>
     <div class="slots" style="width:100%"><div class="slot filled">${slotHTML(`${n[cur]} が もらった`,LT.b,null)}${na?'<span class="badge-new" style="font-size:1rem">NEW!</span>':""}</div><span class="swap">⇄</span><div class="slot filled">${slotHTML(`${n[other]} が もらった`,LT.a,null)}${nb?'<span class="badge-new" style="font-size:1rem">NEW!</span>':""}</div></div>
     <button class="btn" id="lMore" style="width:100%">もっと こうかんする</button><button class="ghost" id="lHome">ホームへ</button>`);
-  $("lMore").onclick=()=>{ closeOv(); LT={a:0,b:0,arm:false}; renderLocal(); };
-  $("lHome").onclick=()=>show("home");
+  $("lMore").onclick=()=>{ closeOv(); LT={a:0,b:0,arm:false,o:other}; renderLocal(); };
+  $("lHome").onclick=()=>show("home"); });
 };
+
+
+// ===================== こうかんの 演出 =====================
+// 2まいの シールが まんなかで ぶつかって、くるっと 入れかわり、もらった シールが ひかって ひらく。
+// L・R ＝ { no:あげる シール, who:あげる 人の 名前, getNew:この シールを もらう 人に とって はじめてか }。
+// mine:true（ともだちと こうかん）なら さいごに じぶんが もらった シールを 大きく 見せる。
+// 画面を タップすると スキップできる。
+function tradeScene({L,R,mine=false}){
+  return new Promise(done=>{
+    const layer=document.createElement("div"); layer.className="ts";
+    const card=(id,p)=>`<div class="ts-card" id="${id}" style="--rc:var(${RAR[MONS[p.no-1].rar].v})"><div class="ts-in"><div class="ts-f">${monSvg(p.no,110)}<b>${MONS[p.no-1].name}</b></div><div class="ts-b">？</div></div><span class="ts-lb"></span></div>`;
+    layer.innerHTML=`<div class="ts-rays"></div><div class="ts-title">こうかん！</div>${card("tsL",L)}${card("tsR",R)}<div class="ts-skip">タップで スキップ</div>`;
+    document.body.appendChild(layer);
+    const cl=layer.querySelector("#tsL"), cr=layer.querySelector("#tsR"), title=layer.querySelector(".ts-title");
+    cl.querySelector(".ts-lb").textContent=`${L.who}から`; cr.querySelector(".ts-lb").textContent=`${R.who}から`;
+    let skip=false, fin=false;
+    const finish=()=>{ if (fin) return; fin=true; layer.animate([{opacity:1},{opacity:0}],{duration:250}).onfinish=()=>{ layer.remove(); done(); }; };
+    layer.onclick=()=>{ skip=true; finish(); };
+    const T0=(x,y=0,s=1,r=0)=>`translate(-50%,-50%) translate(${x}vw,${y}vh) scale(${s}) rotate(${r}deg)`;
+    const go=(el,frames,ms,ease="cubic-bezier(.3,1.3,.5,1)")=>new Promise(r=>{ if (skip) return r(); const a=el.animate(frames,{duration:ms,easing:ease,fill:"forwards"}); a.onfinish=r; });
+    const wait=ms=>new Promise(r=>setTimeout(r,skip?0:ms));
+    const burst=(n,colors,spread=45)=>{ for (let i=0;i<n;i++){ const p=document.createElement("i"); p.className="ts-p"; const sz=6+Math.random()*10;
+      Object.assign(p.style,{width:sz+"px",height:(Math.random()<.5?sz:sz*.5)+"px",background:pick(colors)}); layer.appendChild(p);
+      const a=Math.random()*Math.PI*2, d=10+Math.random()*spread;
+      p.animate([{transform:"translate(-50%,-50%)",opacity:1},{transform:`translate(-50%,-50%) translate(${Math.cos(a)*d}vw,${Math.sin(a)*d+20}vh) rotate(${rnd(180,720)}deg)`,opacity:0}],{duration:900+Math.random()*700,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=()=>p.remove(); } };
+    const flip=(el,back)=>el.querySelector(".ts-in").classList.toggle("back",back);
+    (async()=>{
+      // 1) 左右から シールが とんでくる
+      tone(300,0,.35,"sine",.08,900); noise(0,.35,.06,2500,.8,"highpass");
+      await Promise.all([go(cl,[{transform:T0(-70,0,.6,-30)},{transform:T0(-24,0,1,-6)}],550), go(cr,[{transform:T0(70,0,.6,30)},{transform:T0(24,0,1,6)}],550)]);
+      await wait(350);
+      // 2) うらがえして ナイショに する
+      SE.tap(); flip(cl,true); flip(cr,true); await wait(450);
+      // 3) まんなかへ ブルブル しながら ちかづいて… ぶつかる！
+      title.textContent="ドキドキ…";
+      for (let i=0;i<6;i++) tone(500+i*60,i*.09,.06,"square",.05);
+      await Promise.all([go(cl,[{transform:T0(-24,0,1,-6)},{transform:T0(-9,0,1.05,4)},{transform:T0(-7,0,1.05,-4)},{transform:T0(-5,0,1.05,0)}],650,"ease-in"),
+                         go(cr,[{transform:T0(24,0,1,6)},{transform:T0(9,0,1.05,-4)},{transform:T0(7,0,1.05,4)},{transform:T0(5,0,1.05,0)}],650,"ease-in")]);
+      if (!skip){ const f=document.createElement("div"); f.className="ts-flash"; layer.appendChild(f); f.animate([{opacity:.9},{opacity:0}],{duration:500}).onfinish=()=>f.remove(); }
+      noise(0,.3,.3,1200,1); tone(160,0,.3,"sawtooth",.1,60); SE.sparkle(0,10); burst(28,["#ffd43b","#fff","#74c0fc","#ff8cc6"],30);
+      title.textContent="こうかん！";
+      // 4) くるっと 入れかわる（弧を えがいて あいての ほうへ）
+      await Promise.all([go(cl,[{transform:T0(-5,0,1.05,0)},{transform:T0(10,-22,.85,200)},{transform:T0(24,0,1,360)}],800,"ease-in-out"),
+                         go(cr,[{transform:T0(5,0,1.05,0)},{transform:T0(-10,22,.85,-200)},{transform:T0(-24,0,1,-360)}],800,"ease-in-out")]);
+      // 5) ひらく！ もらった シールが ひかる
+      cl.querySelector(".ts-lb").textContent=`${R.who}が もらった`; cr.querySelector(".ts-lb").textContent=`${L.who}が もらった`;
+      flip(cl,false); flip(cr,false); cl.classList.add("glow"); cr.classList.add("glow");
+      const rmax=Math.max(MONS[L.no-1].rar,MONS[R.no-1].rar); SE.open(); setTimeout(()=>SE.fan(rmax),120);
+      burst(30+rmax*10,["#ffd43b","#ff6b6b","#51cf66","#4dabf7","#cc5de8","#fff"],50);
+      title.textContent="せいりつ！";
+      [[cl,L.getNew],[cr,R.getNew]].forEach(([el,nw])=>{ if (nw){ const b=document.createElement("span"); b.className="ts-new"; b.textContent="NEW!"; el.appendChild(b); b.animate([{transform:"translateX(-50%) rotate(-8deg) scale(0)"},{transform:"translateX(-50%) rotate(-8deg) scale(1.3)"},{transform:"translateX(-50%) rotate(-8deg) scale(1)"}],{duration:450,delay:300,fill:"both"}); } });
+      if (L.getNew||R.getNew) setTimeout(()=>SE.newOne(),700);
+      await wait(900);
+      // 6) ともだちと こうかんの ときは、じぶんが もらった シールを 大きく
+      if (mine){ await Promise.all([go(cr,[{transform:T0(-24,0,1,0)},{transform:T0(0,0,1.45,0)}],600), go(cl,[{transform:T0(24,0,1,0),opacity:1},{transform:T0(40,10,.5,20),opacity:0}],500,"ease-in")]);
+        burst(24,["#ffd43b","#fff"],35); }
+      await wait(1100);
+      finish();
+    })();
+  });
+}
 
 // --- ともだちと（Firebase つうしん） ---
 // 設定は config.js の window.FIREBASE_CONFIG。なければ このきのうは つかえない
@@ -1734,15 +1816,15 @@ function applyOnline(r){
   if (!save.tradeLog[key]){ removeMon(u,give); isNew=addMon(u,get); save.tradeLog[key]=Date.now(); }
   // ふるい きろくは 30日で すてる
   Object.keys(save.tradeLog).forEach(k=>{ if (Date.now()-save.tradeLog[k]>30*864e5) delete save.tradeLog[k]; });
-  delete save.pendingTrade; persist(); sWin();
+  delete save.pendingTrade; persist();
   const ref=T.ref; ref.off();
   ref.transaction(x=>{ if (!x) return; x[role].got=true; if (x[otherRole(role)].got) return null; return x; }).catch(()=>{});
-  overlay(`<h2>こうかん せいりつ！</h2>${isNew?'<div class="badge-new">NEW!</div>':""}
+  tradeScene({L:{no:give, who:"あなた", getNew:false}, R:{no:get, who:fr, getNew:isNew}, mine:true}).then(()=>{ overlay(`<h2>こうかん せいりつ！</h2>${isNew?'<div class="badge-new">NEW!</div>':""}
     <div class="bigstk pop">${monSvg(get,150)}<span class="nm">${MONS[get-1].name}</span>${rarChip(MONS[get-1].rar)}</div>
     <p style="margin:0" class="muted">${esc(fr)}から もらったよ（あげた シール：${MONS[give-1].name}）</p>
     <button class="btn" id="oAgain" style="width:100%">もっと こうかんする</button><button class="ghost" id="oHome">ホームへ</button>`);
   $("oAgain").onclick=()=>{ closeOv(); T=null; $("tMsg").textContent=""; tView("tLobby"); };
-  $("oHome").onclick=()=>{ T=null; show("home"); };
+  $("oHome").onclick=()=>{ T=null; show("home"); }; });
 }
 
 // ===================== そだてる（あいぼう） =====================
