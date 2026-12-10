@@ -2190,8 +2190,8 @@ function renderTeam(){
   $("olSlots").querySelectorAll(".tslot").forEach(d=>d.onclick=()=>{ const i=+d.dataset.i;
     openPicker(cur,`${i+1}ばんめに だす モンスター`,no=>{ const j=O.team.indexOf(no); if (j>=0) O.team[j]=O.team[i]; O.team[i]=no; save.vsTeam=save.vsTeam||{}; save.vsTeam[cur]=O.team.slice(); persist(); renderTeam(); }); });
 }
-$("mode1").onclick=()=>{ O.mode=1; SE.tap(); renderTeam(); };
-$("mode3").onclick=()=>{ O.mode=3; SE.tap(); renderTeam(); };
+$("mode1").onclick=()=>{ if (!O) return; O.mode=1; SE.tap(); renderTeam(); };
+$("mode3").onclick=()=>{ if (!O) return; O.mode=3; SE.tap(); renderTeam(); };
 $("olType").onclick=showTypeChart;
 function olView(id){ ["olLobby","olWait","olBattle"].forEach(x=>$(x).hidden = x!==id); }
 $("gVs").onclick=()=>{
