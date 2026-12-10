@@ -1792,7 +1792,7 @@ $("tJoin").onclick=async()=>{
     ref.onDisconnect().update({bOff:true});
   }catch(e){ if (T&&T.ref){ T.ref.off(); T=null; } $("tMsg").textContent=netErr(e); }
 };
-function listenTrade(){ T.open=false; T.done=false; T.ref.on("value",s=>onTrade(s.val())); }
+function listenTrade(){ watchConn(); T.open=false; T.done=false; T.ref.on("value",s=>onTrade(s.val())); }
 function leaveOnline(){
   if (!T || !T.ref) return;
   if (!T.done && save.pendingTrade){ delete save.pendingTrade; persist(); }
@@ -2251,14 +2251,42 @@ $("olJoin").onclick=async()=>{
 $("olCancel").onclick=()=>{ olLeave(true); olView("olLobby"); };
 $("olBack").onclick=()=>{ clearTimeout(timer); olLeave(true); show("grow"); };
 function olLeave(cancel){
-  clearTimeout(timer);
+  clearTimeout(timer); if (O) clearInterval(O.wd);
   if (!O || !O.ref) return;
   O.ref.off(); const r=O.r;
   if (O.role==="h" && (!r || r.state==="wait")) O.ref.remove();
   else if (cancel && r && r.state==="battle") O.ref.update({[O.role+"Off"]:true});
   O.ref=null;
 }
-function listenRoom(){ O.seenSwap=0; O.picking=false; O.justSwap=false; O.animP=null; O.seenSeq=0; O.started=false; O.done=false; O.ref.on("value",s=>onRoom(s.val())); }
+// つながりなおしたら「いなくなった」しるしを けして、もういちど 見はりを たのむ
+let connWatch=false;
+function watchConn(){
+  const db=fbReady(); if (!db || connWatch) return; connWatch=true;
+  db.ref(".info/connected").on("value",s=>{
+    if (!s.val()) return;
+    if (O && O.ref && O.started && !O.done){ O.ref.update({[O.role+"Off"]:null}).catch(()=>{}); O.ref.onDisconnect().update({[O.role+"Off"]:true}); }
+    if (T && T.ref && T.open && !T.done){ T.ref.update({[T.role+"Off"]:null}).catch(()=>{}); T.ref.onDisconnect().update({[T.role+"Off"]:true}); }
+  });
+}
+function listenRoom(){ watchConn(); O.seenSwap=0; O.picking=false; O.justSwap=false; O.animP=null; O.seenSeq=0; O.started=false; O.done=false; O.ref.on("value",s=>onRoom(s.val())); startWatch(); }
+// たいせんの みはり（2.5びょうごと）
+//  ・じぶんの ばんなのに もんだいが 出ていない → 出す
+//  ・「つぎを えらぶ」なのに えらぶ画面が とじている → ボタンを 出しなおす
+//  ・おわったのに けっかが 出ない → 出す
+function startWatch(){
+  clearInterval(O.wd); const o=O; o.qAt=0;
+  o.wd=setInterval(()=>{
+    if (O!==o || !o.ref){ clearInterval(o.wd); return; }
+    const r=o.r; if (!r || !o.started || o.anim) return;
+    if (r.state==="battle" && r.turn===o.role && !o.lock){
+      if (!o.q){ nextOQ(); }
+      else if (o.q==="pending"){ o.qAt=o.qAt||Date.now(); if (Date.now()-o.qAt>9000){ o.qAt=0; o.q=null; nextOQ(); } }
+      else o.qAt=0;
+    } else o.qAt=0;
+    if (r.state==="pick" && r.picker===o.role && !o.pickSent && $("ov").hidden && !$("olBattle").hidden){ o.picking=false; pickNext(); }
+    if (r.state==="end" && !o.done){ onRoom(r); }
+  },2500);
+}
 async function onRoom(r){
   if (!O) return;
   if (!r){ if (O.started && !O.done){ $("olTurn").className="turn wait"; $("olTurn").textContent="へやが なくなったよ"; } return; }
@@ -2277,7 +2305,7 @@ async function onRoom(r){
   // あいての こうげきが あれば アニメーション
   if (r.last && r.last.seq!==O.seenSeq){
     O.seenSeq=r.last.seq;
-    O.animP=animOnline(r.last.by===me?"me":"foe", r.last);
+    O.animP=animOnline(r.last.by===me?"me":"foe", r.last).catch(()=>{ O.anim=false; });
     if (r.last.by!==me){
       $("olFb").className="feedback "+(r.last.ok?"ng":"ok");
       $("olFb").textContent = r.last.ok ? `あいての こうげき！ ${r.last.dmg} ダメージ` : "あいての こうげきは しっぱい！";
@@ -2292,6 +2320,7 @@ async function onRoom(r){
     (O.animP||Promise.resolve()).then(()=>waitMs(300)).then(enter);
     O.justSwap=true;
   }
+  if (r.state!=="pick" && $("ovPanel").querySelector(".pklist") && !$("ov").hidden) closeOv();
   if (r.state==="pick"){
     if (r[foe+"Off"]){ $("olTurn").className="turn wait"; $("olTurn").textContent="あいてが いなくなったよ"; return; }
     $("olChoices").innerHTML=""; $("olQLabel").textContent=""; $("olQText").textContent="";
@@ -2406,13 +2435,14 @@ function pickNext(){
     <button class="ghost typebtn" id="pkType">ぞくせい ひょうを みる</button>`);
   $("pkType").onclick=()=>{ showTypeChart(); $("tcClose").onclick=pickNext; };
   $("ovPanel").querySelectorAll(".pkrow").forEach(b=>b.onclick=()=>{
-    const i=+b.dataset.i; SE.tap(); closeOv(); O.picking=false;
+    const i=+b.dataset.i; SE.tap(); closeOv(); O.picking=false; O.pickSent=true;
     O.ref.transaction(x=>{
       if (!x || x.state!=="pick" || x.picker!==me || x[me].team[i].ko) return;
       x[me].idx=i; Object.assign(x[me], x[me].team[i]); x.hp[me]=x.maxhp;
       x.state="battle"; x.turn=me; x.swapSeq=(x.swapSeq||0)+1; x.swap={seq:x.swapSeq, side:me};
       return x;
-    });
+    }).then(res=>{ O.pickSent=false; if (!res || !res.committed) setTimeout(()=>O&&O.r&&O.r.state==="pick"&&pickNext(),300); })
+      .catch(()=>{ O.pickSent=false; });
   });
 }
 const OIDS={label:"olQLabel",text:"olQText",fb:"olFb",ch:"olChoices"};
@@ -2434,25 +2464,27 @@ async function answerO(c,btn){
   if (ok){ sOK(); $("olFb").className="feedback ok"; $("olFb").innerHTML=`せいかい！ ${dmg} ダメージ${fast?"（はやわざ）":""}${eff>1?'<span class="eff" style="color:#2f9e44">こうかは ばつぐん！（1.5ばい）</span>':eff<1?'<span class="eff" style="color:#e03131">いまひとつ…</span>':""}`; }
   else { sNG(); btn.classList.add("ng"); $("olFb").className="feedback ng"; $("olFb").innerHTML=`こうげき しっぱい… こたえは ${q.pic?picHTML(q.a):fmt(q.a)}`+exHTML(q); }
   persist(); O.q=null;
-  await O.ref.transaction(r=>{
+  const res=await O.ref.transaction(r=>{
     if (!r || r.turn!==me || r.state!=="battle") return;
     r.seq=(r.seq||0)+1; r.last={seq:r.seq, by:me, ok, dmg, fast:ok&&fast, eff:ok?eff:1, atkNo:r[me].no, atkSt:r[me].st||1, defNo:r[foe].no, defSt:r[foe].st||1};
     if (ok) r.hp[foe]=Math.max(0,r.hp[foe]-dmg);
     if (r.hp[foe]<=0){
       r.last.ko=true;
       const t=r[foe].team;
-      if (t && t.length>1){ t[r[foe].idx].ko=true; }
+      if (t && t[r[foe].idx]) t[r[foe].idx].ko=true;          // （まえは 1たい1 だと ここで ko が つかず、「つぎを えらぶ」で とまっていた）
       if (t && t.some(x=>!x.ko)){ r.state="pick"; r.picker=foe; r.last.pick=true; }   // まけた がわが つぎの 1ぴきを えらぶ
       else { r.state="end"; r.winner=me; }
     } else r.turn=foe;
     return r;
-  });
+  }).catch(()=>null);
+  if (!res || !res.committed){ O.lock=false; setTimeout(()=>O&&O.r&&onRoom(O.r),800); }   // うまく おくれなかったら もういちど
 }
 function endOnline(r){
   const u=U(), m=u.pal, win=r.winner===O.role, foe=r[foeOf(O.role)], lv0=m.lv, no0=m.no;
   const bonus=(r.mode===3?10:0);                         // 3たい3 は ながいので EXP おおめ
   m.happy=Math.min(4,m.happy+1); gainExp(m, (win?20:12)+bonus);
   const evo=applyEvo(m,u); persist(); win?sWin():sNG();
+  clearInterval(O.wd);
   if (O.role==="h") setTimeout(()=>{ try{ if (O && O.ref) O.ref.remove(); }catch(e){} },5000);
   if (O.ref) O.ref.off();
   const result=()=>{
