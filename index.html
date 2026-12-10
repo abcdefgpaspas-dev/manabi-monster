@@ -1311,8 +1311,21 @@ function stkHTML(no,{count=null,isNew=false,size=72,tag="div",attrs="",showCount
 
 // ===================== 画面 =====================
 const SCREENS={title:"sTitle",home:"sHome",study:"sStudy",gacha:"sGacha",book:"sBook",trade:"sTrade",grow:"sGrow",vs:"sVs"};
+// うけとりそこねた こうかんが あれば うけとる（ホームを ひらいた ときに しらべる）
+let ptChecking=false;
+async function checkPendingTrade(){
+  const pt=save.pendingTrade; if (!pt || ptChecking || pt.g!==cur || (T&&T.ref)) return;
+  if (Date.now()-(pt.created||0)>24*3600e3){ delete save.pendingTrade; persist(); return; }
+  const db=fbReady(); if (!db) return; ptChecking=true;
+  try{
+    const ref=db.ref("trades/"+pt.code), v=(await withTO(ref.get())).val();
+    if (!v || v.created!==pt.created){ delete save.pendingTrade; persist(); }
+    else if (v.state==="done" && !(v[pt.role]&&v[pt.role].got)){ T={code:pt.code, role:pt.role, ref, done:true, open:true}; applyOnline(v); }
+  }catch(e){}
+  ptChecking=false;
+}
 function show(k){ Object.values(SCREENS).forEach(id=>$(id).hidden = id!==SCREENS[k]); closeOv(); window.scrollTo(0,0);
-  if (k==="title") renderTitle(); if (k==="home") renderHome(); if (k==="gacha") renderGacha(); if (k==="book") renderBook(); if (k==="grow") renderGrow(); }
+  if (k==="title") renderTitle(); if (k==="home"){ renderHome(); checkPendingTrade(); } if (k==="gacha") renderGacha(); if (k==="book") renderBook(); if (k==="grow") renderGrow(); }
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ clearTimeout(timer); show(b.dataset.go); });
 let timer=null;
 
@@ -1674,6 +1687,7 @@ $("tJoin").onclick=async()=>{
 function listenTrade(){ T.open=false; T.done=false; T.ref.on("value",s=>onTrade(s.val())); }
 function leaveOnline(){
   if (!T || !T.ref) return;
+  if (!T.done && save.pendingTrade){ delete save.pendingTrade; persist(); }
   T.ref.off(); const r=T.r;
   if (T.role==="a" && (!r || r.state==="wait")) T.ref.remove();
   else if (r && r.state==="open") T.ref.update({[T.role+"Off"]:true});
@@ -1684,6 +1698,8 @@ function onTrade(r){
   if (!r){ if (T.open && !T.done){ $("oMsg").className="feedback ng"; $("oMsg").textContent="へやが なくなったよ"; $("oOk").disabled=true; } return; }
   T.r=r;
   if (r.state==="wait") return;
+  // こうかんの とちゅうで アプリが うしろに いっても あとで うけとれるように、へやを おぼえておく
+  if (r.state==="open" && !T.done){ const pt={code:T.code, role:T.role, created:r.created, g:cur}; if (JSON.stringify(save.pendingTrade)!==JSON.stringify(pt)){ save.pendingTrade=pt; persist(); } }
   if (!T.open){ T.open=true; if (T.role==="a"){ T.ref.onDisconnect().cancel(); T.ref.onDisconnect().update({aOff:true}); } beep([523,659,784]); tView("tRoom"); }
   const me=r[T.role], fr=r[otherRole(T.role)];
   $("osMe").innerHTML=slotHTML("あなたが あげる",me.offer,cur,me.ok); $("osMe").classList.toggle("filled",!!me.offer);
@@ -1706,11 +1722,21 @@ $("oOk").onclick=()=>T.ref.transaction(r=>{
   if (r.a.ok && r.b.ok) r.state="done";
   return r;
 });
+// こうかんの せいりつ：
+//  まえは 作った がわが 5びょうごに へやを けしていた。そのあいだに あいての アプリが うしろに いっていると
+//  「せいりつ」を うけとれず、シールが ふえも へりも しなかった（かたほうだけ こうかんされた）。
+//  いまは それぞれが うけとったら へやに got を かき、ふたりとも うけとったら へやを けす。
+//  おなじ こうかんを 2かい うけとらないように、うけとった へやは save.tradeLog に おぼえる。
 function applyOnline(r){
-  const u=U(), give=r[T.role].offer, get=r[otherRole(T.role)].offer, fr=r[otherRole(T.role)].name;
-  removeMon(u,give); const isNew=addMon(u,get); persist(); sWin();
-  if (T.role==="a") setTimeout(()=>{ try{ T.ref&&T.ref.remove(); }catch(e){} },5000);
-  T.ref.off();
+  const u=U(), role=T.role, give=r[role].offer, get=r[otherRole(role)].offer, fr=r[otherRole(role)].name;
+  const key=T.code+":"+r.created; save.tradeLog=save.tradeLog||{};
+  let isNew=false;
+  if (!save.tradeLog[key]){ removeMon(u,give); isNew=addMon(u,get); save.tradeLog[key]=Date.now(); }
+  // ふるい きろくは 30日で すてる
+  Object.keys(save.tradeLog).forEach(k=>{ if (Date.now()-save.tradeLog[k]>30*864e5) delete save.tradeLog[k]; });
+  delete save.pendingTrade; persist(); sWin();
+  const ref=T.ref; ref.off();
+  ref.transaction(x=>{ if (!x) return; x[role].got=true; if (x[otherRole(role)].got) return null; return x; }).catch(()=>{});
   overlay(`<h2>こうかん せいりつ！</h2>${isNew?'<div class="badge-new">NEW!</div>':""}
     <div class="bigstk pop">${monSvg(get,150)}<span class="nm">${MONS[get-1].name}</span>${rarChip(MONS[get-1].rar)}</div>
     <p style="margin:0" class="muted">${esc(fr)}から もらったよ（あげた シール：${MONS[give-1].name}）</p>
