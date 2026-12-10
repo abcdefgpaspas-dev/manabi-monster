@@ -274,6 +274,20 @@ button.stk{font-weight:inherit;cursor:pointer}
 .ts-p{position:absolute;left:50%;top:45%;pointer-events:none;border-radius:3px}
 .ts-flash{position:absolute;inset:0;background:#fff;pointer-events:none}
 .ts-new{position:absolute;left:50%;top:-20px;transform:translateX(-50%) rotate(-8deg);background:#ff3b6b;color:#fff;font-family:var(--display);font-size:1.3rem;padding:2px 12px;border-radius:10px;border:3px solid #fff;box-shadow:0 4px 0 #0004}
+/* ぞくせい ひょう */
+.elchip{display:inline-flex;align-items:center;gap:2px;margin:2px;padding:2px 8px;border-radius:999px;font-weight:800;font-size:.82rem;background:color-mix(in srgb,var(--ec) 30%,var(--card));border:2px solid var(--ec);white-space:nowrap}
+.tchart{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 6px;align-items:center;width:100%;font-size:.85rem}
+.tchart .th{font-weight:800;font-size:.78rem;color:var(--muted)} .tchart .th.up{color:#2f9e44} .tchart .th.dn{color:#e03131}
+.typebtn{font-size:.85rem;padding:6px 12px}
+.eff{display:block;margin-top:4px;font-weight:800;font-size:.85rem}
+/* 3たい3 */
+.modesel{display:flex;gap:8px} .modesel button{flex:1}
+.modesel button.on{background:var(--ink)!important;color:#fff!important;box-shadow:0 4px 0 #0004}
+.teamrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tslot{border:3px dashed var(--line);border-radius:16px;background:var(--card);padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:118px;justify-content:center;font-weight:800;font-size:.78rem;cursor:pointer}
+.tslot.filled{border-style:solid;border-color:var(--ink)}
+.tslot .tn{font-size:.7rem;color:var(--muted)}
+.bf-team{display:flex;gap:3px} .bf-team i{width:10px;height:10px;border-radius:50%;background:#40c057;border:1.5px solid var(--ink)} .bf-team i.ko{background:#ccc}
 /* たいせん */
 /* ===== バトル画面（こうげきシーン） ===== */
 .bf{--sky1:#bfe6ff;--sky2:#eaf7ff;--ground:#9fd67a;--ground2:#7cbf58;--hpok:#40c057;--hpmid:#fab005;--hplow:#fa5252;
@@ -443,7 +457,7 @@ button.stk{font-weight:inherit;cursor:pointer}
 
 <!-- ===== シールちょう ===== -->
 <section id="sBook" hidden><div class="wrap">
-  <div class="topbar"><button class="ghost" data-go="home">← もどる</button><span class="disp" id="bCount"></span></div>
+  <div class="topbar"><button class="ghost" data-go="home">← もどる</button><span class="disp" id="bCount"></span><button class="ghost typebtn" id="bType" style="margin-left:auto">ぞくせい ひょう</button></div>
   <div class="tabs" id="bTabs"></div>
   <div class="book" id="book"></div>
 </div></section>
@@ -527,7 +541,10 @@ button.stk{font-weight:inherit;cursor:pointer}
 <section id="sVs" hidden><div class="wrap">
   <div class="topbar"><button class="ghost" id="olBack">← もどる</button><span class="disp">たいせん</span></div>
   <div id="olLobby"><div class="wrap">
+    <div class="modesel"><button class="btn" id="mode1">1たい1</button><button class="btn" id="mode3">3たい3</button></div>
     <div class="partner" id="olMine"></div>
+    <div id="olTeam" hidden><p class="muted" style="margin:0 0 6px;font-size:.82rem">たたかう じゅんばんに 3びき えらんでね（タップで かえる）</p><div class="teamrow" id="olSlots"></div></div>
+    <button class="ghost typebtn" id="olType" style="align-self:center">ぞくせい ひょうを みる</button>
     <button class="btn main" id="olCreate">へやを つくる</button>
     <div class="joinrow"><input id="olCode" class="nameinput" inputmode="numeric" maxlength="4" placeholder="4けたの コード"><button class="btn" id="olJoin">はいる</button></div>
     <p class="muted" style="margin:0;font-size:.85rem;text-align:center">ひとりが「へやを つくる」、もうひとりが その コードを いれてね</p>
@@ -1588,14 +1605,17 @@ function renderBook(){
   }).join("");
   $("book").querySelectorAll("button[data-no]").forEach(b=>b.onclick=()=>showDetail(+b.dataset.no));
 }
+$("bType").onclick=showTypeChart;
 function showDetail(no){
   const m=MONS[no-1], c=U().dex[no]||0, top=(U().evo||{})[no]||1;
   overlay(`<div class="bigstk">${monSvg(no,170,top)}<span class="muted" style="font-weight:800">${noTxt(no)}・${ELEMS[m.el].n}の ${CRE[m.c].n}</span><span class="nm">${m.names[top-1]}</span>${rarChip(m.rar)}</div>
     <div class="chain" style="width:100%">${[1,2,3].map(st=>st<=top?`<span>${monSvg(no,52,st)}<small>${m.names[st-1]}</small></span>`:`<span class="sil">${monSvg(no,52,st)}<small>？？？</small></span>`).join("<b>→</b>")}</div>
     ${top<3?'<p class="muted" style="margin:0;font-size:.8rem">あいぼうに して そだてると しんかした すがたが みられるよ</p>':""}
+    <div style="width:100%;font-size:.85rem"><div><b style="color:#2f9e44">つよい：</b>${EL_STRONG[m.el].map(elChip).join("")}</div><div><b style="color:#e03131">よわい：</b>${EL_WEAK[m.el].map(elChip).join("")}</div></div>
+    <button class="ghost typebtn" id="dType">ぞくせい ひょうを みる</button>
     <p style="margin:0;font-weight:800">${c?`もっている かず ×${c}`:"いまは もっていない（こうかんで あげたよ）"}</p>
     <button class="ghost" id="dClose">とじる</button>`);
-  $("dClose").onclick=closeOv;
+  $("dClose").onclick=closeOv; $("dType").onclick=showTypeChart;
 }
 
 // シールを えらぶ まど（こうかん用）
@@ -2110,24 +2130,79 @@ function showEvo(m,fromNo,list,done){
   setTimeout(step,1300);
 }
 
+// ===================== ぞくせいの つよい・よわい =====================
+// ELEMS の じゅん：0ほのお 1みず 2くさ 3でんき 4こおり 5いわ 6かぜ 7ひかり 8やみ 9ほし
+// こうげきする がわから 見た 表。つよい あいて＝1.5ばい、よわい あいて＝0.75ばい
+const EL_ICON=["🔥","💧","🌿","⚡","❄️","⛰️","🌪️","✨","🌙","⭐"];
+const EL_STRONG={0:[2,4],1:[0,5],2:[1,5],3:[1,6],4:[2,6],5:[0,3],6:[2,5],7:[8],8:[9],9:[7]};
+const EL_WEAK  ={0:[1,5],1:[2,3],2:[0,6],3:[5,2],4:[0,5],5:[1,2],6:[3,4],7:[9],8:[7],9:[8]};
+const EFF_UP=1.5, EFF_DOWN=0.75;
+const effOf=(a,d)=>EL_STRONG[a].includes(d)?EFF_UP:EL_WEAK[a].includes(d)?EFF_DOWN:1;
+const elChip=i=>`<span class="elchip" style="--ec:${ELEMS[i].body}">${EL_ICON[i]} ${ELEMS[i].n}</span>`;
+function showTypeChart(){
+  overlay(`<h3>ぞくせい ひょう</h3>
+    <p class="muted" style="margin:0;font-size:.82rem">こうげきする ときの あいしょう。つよい あいてには ダメージ <b>1.5ばい</b>、よわい あいてには <b>へっちゃう</b>（0.75ばい）。</p>
+    <div class="tchart">
+      <div class="th">ぞくせい</div><div class="th up">つよい あいて</div><div class="th dn">よわい あいて</div>
+      ${ELEMS.map((e,i)=>`<div>${elChip(i)}</div><div>${EL_STRONG[i].map(elChip).join("")}</div><div>${EL_WEAK[i].map(elChip).join("")}</div>`).join("")}
+    </div>
+    <p class="muted" style="margin:0;font-size:.8rem">おぼえかた：🔥ほのお → 🌿くさ → 💧みず → 🔥ほのお は じゃんけんの ように ぐるっと まわるよ。✨ひかり → 🌙やみ → ⭐ほし → ✨ひかり も ぐるっと まわる。</p>
+    <button class="ghost" id="tcClose">とじる</button>`);
+  $("tcClose").onclick=closeOv;
+}
+
 // ===================== たいせん（べつの スマホと つうしん） =====================
 // Firebase の rooms/ を つかう。へやを つくった ほうが h、はいった ほうが g。
 // こうげき＝自分の学年の 問題に せいかい。ダメージは レベルと レア度で きまる
-const VS_HP=60;
+const VS_HP=60, VS_HP3=45;                 // 1たい1は 60、3たい3は 1ぴき 45
 const atkOf=m=>8+Math.floor(m.lv/3)+MONS[m.no-1].rar*2+(stOf(m)-1)*3;   // しんかするほど つよい
 const foeOf=r=>r==="h"?"g":"h";
 let O=null;
-function profileOf(){ const m=U().pal; return {name:m.name, kid:names()[cur], grade:cur, no:m.no, st:stOf(m), lv:m.lv, atk:atkOf(m)}; }
+// 1ぴきぶんの データ（あいぼうは そだてた つよさ、ほかの シールは Lv.5・シールちょうで とどいた すがた）
+function memberOf(no){
+  const u=U(), m=u.pal;
+  if (m && m.no===no) return {name:m.name, no, st:stOf(m), lv:m.lv, atk:atkOf(m)};
+  const st=(u.evo||{})[no]||1, lv=5, fake={no, lv, chain:Array(st).fill(no)};
+  return {name:stName(no,st), no, st, lv, atk:atkOf(fake)};
+}
+// へやに のせる じぶんの データ。team＝3びき（1たい1 では 1ぴきめ だけ つかう）
+function profileOf(mode=1){
+  const team=(mode===3?O.team:[U().pal.no]).map(memberOf);
+  return Object.assign({kid:names()[cur], grade:cur, team, idx:0}, team[0]);
+}
+// 3たい3：ひんしに なったら つぎの 1ぴきを 出す（r の 中みを かきかえる）
+function nextMember(r,side){
+  const p=r[side]; if (!p.team || p.idx>=p.team.length-1) return false;
+  p.idx++; Object.assign(p, p.team[p.idx]); r.hp[side]=r.maxhp; return true;
+}
+function renderTeam(){
+  const u=U();
+  $("mode1").classList.toggle("on",O.mode===1); $("mode3").classList.toggle("on",O.mode===3);
+  $("olTeam").hidden=O.mode!==3; $("olMine").hidden=O.mode===3;
+  $("olSlots").innerHTML=O.team.map((no,i)=>{ const p=memberOf(no);
+    return `<div class="tslot filled" data-i="${i}"><span class="tn">${i+1}ばんめ${u.pal&&u.pal.no===no?" ・ あいぼう":""}</span>${monSvg(no,64,p.st)}<span>${esc(p.name)}</span><span class="tn">${EL_ICON[MONS[no-1].el]} Lv.${p.lv} ・ こうげき${p.atk}</span></div>`; }).join("");
+  $("olSlots").querySelectorAll(".tslot").forEach(d=>d.onclick=()=>{ const i=+d.dataset.i;
+    openPicker(cur,`${i+1}ばんめに だす モンスター`,no=>{ const j=O.team.indexOf(no); if (j>=0) O.team[j]=O.team[i]; O.team[i]=no; save.vsTeam=save.vsTeam||{}; save.vsTeam[cur]=O.team.slice(); persist(); renderTeam(); }); });
+}
+$("mode1").onclick=()=>{ O.mode=1; SE.tap(); renderTeam(); };
+$("mode3").onclick=()=>{ O.mode=3; SE.tap(); renderTeam(); };
+$("olType").onclick=showTypeChart;
 function olView(id){ ["olLobby","olWait","olBattle"].forEach(x=>$(x).hidden = x!==id); }
 $("gVs").onclick=()=>{
   if (!fbReady()) return;
   const m=U().pal, mon=MONS[m.no-1];
-  O={used:new Set()};
+  O={used:new Set(), mode:O&&O.mode||1};
+  // 3たい3 の チーム：まえに えらんだ ものを つかう。たりない ぶんは あいぼう→もっている シールで うめる
+  const u=U(), own=MONS.filter(x=>has(u,x.no)).map(x=>x.no);
+  let team=((save.vsTeam||{})[cur]||[]).filter(n=>own.includes(n)||n===m.no);
+  if (!team.includes(m.no) && team.length<3) team.unshift(m.no);
+  for (const n of [m.no,...own]) if (team.length<3 && !team.includes(n)) team.push(n);
+  O.team=team.slice(0,3); while (O.team.length<3) O.team.push(m.no);
   $("olMine").innerHTML=`<div class="prow">${monSvg(m.no,72,stOf(m))}
     <div><span class="pname">${esc(m.name)}</span><span style="font-weight:800;font-size:.85rem">${stName(m.no,stOf(m))} ・ Lv.${m.lv}</span>
     <span class="carestats">こうげき力 ${atkOf(m)} ・ ${names()[cur]}の もんだいで たたかうよ</span></div></div>`;
   $("olMsg").textContent=""; $("olCode").value="";
-  olView("olLobby"); show("vs");
+  renderTeam(); olView("olLobby"); show("vs");
 };
 $("olCreate").onclick=async()=>{
   const db=fbReady(); if (!db) return;
@@ -2139,7 +2214,8 @@ $("olCreate").onclick=async()=>{
       const v=(await withTO(ref.get())).val();
       if (!v || Date.now()-(v.created||0)>3600e3) break;
     }
-    await withTO(ref.set({created:Date.now(), state:"wait", h:profileOf(), hp:{h:VS_HP,g:VS_HP}, seq:0}));
+    const hp=O.mode===3?VS_HP3:VS_HP;
+    await withTO(ref.set({created:Date.now(), state:"wait", mode:O.mode, maxhp:hp, h:profileOf(O.mode), hp:{h:hp,g:hp}, seq:0}));
     ref.onDisconnect().remove();
     Object.assign(O,{code, role:"h", ref});
     $("olShow").textContent=code; olView("olWait"); listenRoom();
@@ -2149,12 +2225,13 @@ $("olJoin").onclick=async()=>{
   const db=fbReady(); if (!db) return;
   const code=$("olCode").value.replace(/\D/g,"");
   if (code.length!==4){ $("olMsg").textContent="4けたの コードを いれてね"; return; }
-  const ref=db.ref("rooms/"+code), me=profileOf();
+  const ref=db.ref("rooms/"+code);
   const giveUp=t=>{ ref.off(); O.ref=null; $("olMsg").textContent=t; };
   try{
     Object.assign(O,{code, role:"g", ref}); listenRoom();  // さきに つないでから transaction（firstVal の せつめい を みてね）
     const v=await firstVal(ref);
     if (!v || v.state!=="wait") return giveUp("その へやは みつからないよ");
+    const me=profileOf(v.mode||1);
     const res=await ref.transaction(r=>{
       if (!r || r.state!=="wait") return;                 // へやが ない／もう はじまっている
       r.g=me; r.state="battle"; r.seq=0;
@@ -2200,10 +2277,10 @@ async function onRoom(r){
       $("olFb").textContent = r.last.ok ? `あいての こうげき！ ${r.last.dmg} ダメージ` : "あいての こうげきは しっぱい！";
     }
   } else drawOnline();
-  if (r.state==="end"){ if (!O.done){ O.done=true; timer=setTimeout(()=>endOnline(r),3800); } return; }
+  if (r.state==="end"){ if (!O.done){ O.done=true; timer=setTimeout(()=>endOnline(r),3800+(r.last&&r.last.eff!==1?900:0)+1300); } return; }
   if (r[foe+"Off"]){ $("olTurn").className="turn wait"; $("olTurn").textContent="あいてが いなくなったよ"; $("olChoices").innerHTML=""; return; }
   if (r.turn===me){
-    if (!O.q){ O.q="pending"; timer=setTimeout(nextOQ, r.last?(r.last.fast||r.last.ok&&(r[r.last.by].st||1)===3?3400:2100):300); }
+    if (!O.q){ O.q="pending"; timer=setTimeout(nextOQ, r.last?((r.last.fast||r.last.ok&&(r.last.atkSt||1)===3?3400:2100)+(r.last.eff&&r.last.eff!==1?900:0)+(r.last.ko?1300:0)+(r.last.next?1400:0)):300); }
   } else {
     $("olTurn").className="turn wait";
     $("olTurn").innerHTML=`<span>あいての ばん…</span><span>${esc(r[foe].name)}が かんがえ中</span>`;
@@ -2232,23 +2309,29 @@ function bfCutin(name,foe){ const d=bfAdd("bf-cut"+(foe?" foe":""),'<small>ひ�
 function bfFlash(bg){ const d=bfAdd("bf-flash",null,{background:bg}); setTimeout(()=>d.remove(),720); }
 function bfPillar(id,color){ const c=bfCenter(id), p=bfAdd("bf-pillar",null,{left:(c.x-c.f.width*.15)+"px",bottom:(c.f.bottom-c.r.bottom+6)+"px",background:`linear-gradient(to top,${color},#fff6)`});
   p.animate([{height:"0px",opacity:1},{height:"75%",opacity:1,offset:.4},{height:"85%",opacity:0}],{duration:900,easing:"ease-out"}).onfinish=()=>p.remove(); }
-function bfHp(barId,hp){ const v=Math.max(0,hp)/VS_HP*100, i=$(barId); i.style.width=v+"%"; i.style.background=v>50?"var(--hpok)":v>20?"var(--hpmid)":"var(--hplow)"; }
+function bfHp(barId,hp){ const mx=(O&&O.r&&O.r.maxhp)||VS_HP, v=Math.max(0,hp)/mx*100, i=$(barId); i.style.width=v+"%"; i.style.background=v>50?"var(--hpok)":v>20?"var(--hpmid)":"var(--hplow)"; }
 // 画面を いまの じょうたいに そろえる
 function drawOnline(){
   if (!O || !O.r || !O.r.h || !O.r.g) return;
   const r=O.r, me=O.role, foe=foeOf(me);
   bfHp("olH1",r.hp[me]); bfHp("olH2",r.hp[foe]);
 }
+// 1ぴきぶんの 見た目を そろえる（3たい3 で こうたい した ときも つかう）
+function setSide(id,p){ const st=p.st||1, el=$(id); el.querySelector("img").src=monSrc(p.no,st); el.className="bf-mon st"+st+(st===3?" aura":""); el.style.opacity=1; }
+function teamDots(p){ if (!p.team || p.team.length<2) return ""; return `<span class="bf-team">${p.team.map((_,i)=>`<i class="${i<p.idx?"ko":""}"></i>`).join("")}</span>`; }
+function setNames(r){
+  const me=O.role, foe=foeOf(me), lab=p=>`${esc(p.name)} ${EL_ICON[MONS[p.no-1].el]} Lv.${p.lv}（${esc(p.kid)}）${teamDots(p)}`;
+  $("olN1").innerHTML=lab(r[me]); $("olN2").innerHTML=lab(r[foe]);
+}
 function setupField(r){
-  const me=O.role, foe=foeOf(me), P={me:r[me], foe:r[foe]};
-  [["bfMe",P.me],["bfFoe",P.foe]].forEach(([id,p])=>{ const st=p.st||1, el=$(id);
-    el.querySelector("img").src=monSrc(p.no,st); el.className="bf-mon st"+st+(st===3?" aura":""); el.style.opacity=1; });
-  $("olN1").textContent=`${r[me].name} Lv.${r[me].lv}（${r[me].kid}）`; $("olN2").textContent=`${r[foe].name} Lv.${r[foe].lv}（${r[foe].kid}）`;
+  const me=O.role, foe=foeOf(me);
+  setSide("bfMe",r[me]); setSide("bfFoe",r[foe]); setNames(r);
   drawOnline();
 }
 // こうげきの アニメーション（side＝こうげきした がわ "me" か "foe"）
 async function animOnline(side,last){
-  const r=O.r, me=O.role, foe=foeOf(me), atkP=side==="me"?r[me]:r[foe], fromId=side==="me"?"bfMe":"bfFoe", toId=side==="me"?"bfFoe":"bfMe";
+  const r=O.r, me=O.role, foe=foeOf(me), fromId=side==="me"?"bfMe":"bfFoe", toId=side==="me"?"bfFoe":"bfMe";
+  const atkP=last.atkNo?{no:last.atkNo, st:last.atkSt}:(side==="me"?r[me]:r[foe]);
   const st=atkP.st||1, el=elOf(atkP), col=colOf(atkP), big=last.ok&&st===3, sp=last.ok&&(last.fast||st===3);
   const move=sp?MOVES[el][st-1]:MOVES[el][0];
   O.anim=true;
@@ -2262,15 +2345,24 @@ async function animOnline(side,last){
     bfBurst(toId,col,big?40:sp?30:18); noise(0,.25,.3,600,1); tone(120,0,.25,"sawtooth",.12,60);
     bfAnim($(toId),"hit",500); if (sp) bfAnim($("olField"),"shake",400);
     const c=bfCenter(toId); bfPop("bf-num","-"+last.dmg,c.x-30,c.y-50);
-    drawOnline();
+    if (last.ko) bfHp(side==="me"?"olH2":"olH1",0); else drawOnline();
     await waitMs(350);
+    if (last.eff>1){ bfPop("bf-ban","こうかは ばつぐん！"); [0,4,7,12,16].forEach((k,i)=>tone(N(19+k),i*.05,.12,"square",.06)); await waitMs(900); }
+    else if (last.eff<1){ bfPop("bf-ban","いまひとつ…"); tone(300,0,.25,"triangle",.1,200); await waitMs(900); }
     if (last.fast){ bfPop("bf-ban","はやわざ！"); SE.sparkle(0,6); } else if (big) bfPop("bf-ban","ひっさつ！");
   } else {
     bfAnim($(toId),"dodge",500); bfPop("bf-ban","ミス！"); SE.ng();
   }
   await waitMs(700);
-  const hpLeft=side==="me"?r.hp[foe]:r.hp[me];
-  if (hpLeft<=0){ await bfAnim($(toId),"faint",800); $(toId).style.opacity=0; }
+  if (last.ko || (side==="me"?r.hp[foe]:r.hp[me])<=0){
+    bfPop("bf-ban","たおれた！"); await bfAnim($(toId),"faint",800); $(toId).style.opacity=0;
+    if (last.next){                                     // 3たい3：つぎの 1ぴきが とびだす
+      const def=side==="me"?r[foe]:r[me];
+      await waitMs(400); setSide(toId,def); setNames(r); drawOnline();
+      $(toId).animate([{transform:"scale(.2) translateY(-40px)",opacity:0},{transform:"scale(1.15)",opacity:1},{transform:"scale(1)"}],{duration:500,easing:"cubic-bezier(.3,1.6,.5,1)"});
+      bfPop("bf-ban",`いけっ！ ${def.name}`); SE.fan(2); await waitMs(900);
+    }
+  }
   O.anim=false;
 }
 const OIDS={label:"olQLabel",text:"olQText",fb:"olFb",ch:"olChoices"};
@@ -2279,36 +2371,42 @@ function nextOQ(){
   O.q = Math.random()<0.5 ? q2(cur,O.used) : gen(cur);
   O.lock=false; O.t0=Date.now();
   $("olTurn").className="turn p"+cur;
-  $("olTurn").innerHTML=`<span>あなたの こうげき！</span><span>${esc(U().pal.name)}</span>`;
+  $("olTurn").innerHTML=`<span>あなたの こうげき！</span><span>${esc(O.r[O.role].name)}</span>`;
   renderQ(O.q, OIDS, answerO);
 }
 async function answerO(c,btn){
   if (O.lock) return; O.lock=true;
   const q=O.q, u=U(), ok=String(c)===String(q.a), fast=(Date.now()-O.t0)/1000<8, me=O.role, foe=foeOf(me);
   markChoices("olChoices",q); kanjiBook(cur,q,ok);
-  const dmg = ok ? O.r[me].atk+(fast?4:0) : 0;
+  const eff = effOf(MONS[O.r[me].no-1].el, MONS[O.r[foe].no-1].el);
+  const dmg = ok ? Math.round((O.r[me].atk+(fast?4:0))*eff) : 0;
   palGain(u.pal,ok,fast,!!q.kanji);                        // たいせんでも けいけんちが はいる
-  if (ok){ sOK(); $("olFb").className="feedback ok"; $("olFb").textContent=`せいかい！ ${dmg} ダメージ${fast?"（はやわざ）":""}`; }
+  if (ok){ sOK(); $("olFb").className="feedback ok"; $("olFb").innerHTML=`せいかい！ ${dmg} ダメージ${fast?"（はやわざ）":""}${eff>1?'<span class="eff" style="color:#2f9e44">こうかは ばつぐん！（1.5ばい）</span>':eff<1?'<span class="eff" style="color:#e03131">いまひとつ…</span>':""}`; }
   else { sNG(); btn.classList.add("ng"); $("olFb").className="feedback ng"; $("olFb").innerHTML=`こうげき しっぱい… こたえは ${q.pic?picHTML(q.a):fmt(q.a)}`+exHTML(q); }
   persist(); O.q=null;
   await O.ref.transaction(r=>{
     if (!r || r.turn!==me || r.state!=="battle") return;
-    r.seq=(r.seq||0)+1; r.last={seq:r.seq, by:me, ok, dmg, fast:ok&&fast};
+    r.seq=(r.seq||0)+1; r.last={seq:r.seq, by:me, ok, dmg, fast:ok&&fast, eff:ok?eff:1, atkNo:r[me].no, atkSt:r[me].st||1, defNo:r[foe].no, defSt:r[foe].st||1};
     if (ok) r.hp[foe]=Math.max(0,r.hp[foe]-dmg);
-    if (r.hp[foe]<=0){ r.state="end"; r.winner=me; } else r.turn=foe;
+    if (r.hp[foe]<=0){
+      r.last.ko=true;
+      if (nextMember(r,foe)){ r.last.next=true; r.turn=foe; }      // つぎの 1ぴきが でてくる
+      else { r.state="end"; r.winner=me; }
+    } else r.turn=foe;
     return r;
   });
 }
 function endOnline(r){
   const u=U(), m=u.pal, win=r.winner===O.role, foe=r[foeOf(O.role)], lv0=m.lv, no0=m.no;
-  m.happy=Math.min(4,m.happy+1); gainExp(m, win?20:12);
+  const bonus=(r.mode===3?10:0);                         // 3たい3 は ながいので EXP おおめ
+  m.happy=Math.min(4,m.happy+1); gainExp(m, (win?20:12)+bonus);
   const evo=applyEvo(m,u); persist(); win?sWin():sNG();
   if (O.role==="h") setTimeout(()=>{ try{ if (O && O.ref) O.ref.remove(); }catch(e){} },5000);
   if (O.ref) O.ref.off();
   const result=()=>{
     overlay(`<h2>${win?"かち！":"まけちゃった…"}</h2>
       <div class="bigstk">${monSvg(m.no,140,stOf(m))}<span class="nm">${esc(m.name)}</span></div>
-      <p style="margin:0;font-weight:800">+${win?20:12} EXP　${lvTxt(lv0,m)}</p>
+      <p style="margin:0;font-weight:800">+${(win?20:12)+bonus} EXP　${lvTxt(lv0,m)}</p>
       <p style="margin:0" class="muted">あいて：${esc(foe.name)}（${esc(foe.kid)}）</p>
       <button class="btn main" id="olAgain" style="width:100%">もういちど たいせん</button>
       <button class="ghost" id="olHome">あいぼうの ところへ</button>`);
