@@ -423,6 +423,8 @@ button.stk{font-weight:inherit;cursor:pointer}
 .onlym input{width:20px;height:20px;accent-color:var(--p5);flex:none}
 .names2 label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:700;min-width:0}
 .names2 input{font-family:var(--body);font-size:1rem;font-weight:700;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-width:0}
+/* 音が オフの ときは 目立たせる（小さい子が うっかり おしても 気づけるように） */
+#muteBtn.mutedon{background:#ffe3e3;border-color:#e03131;color:#c92a2a;animation:dng .8s ease-in-out infinite alternate}
 /* ===== ぼうけん ===== */
 .advbtn{background:linear-gradient(100deg,color-mix(in srgb,#8ce99a 40%,var(--card)),color-mix(in srgb,#ffd43b 35%,var(--card)))}
 .tixbtn{background:linear-gradient(90deg,#ffd43b,#fff3bf,#ffd43b);color:#3b2a00;border-color:#e6a700}
@@ -768,10 +770,12 @@ function noise(at=0,dur=.1,v=.15,freq=1200,q=1,type="bandpass"){
 //  ・マナーモード（サイレントスイッチ）でも 音が 出るように「再生アプリ」あつかいに する（iOS 17〜）
 //  ・さいしょに 画面に ふれた ときに 無音を 1回 ならして 音の ロックを はずす
 try{ if (navigator.audioSession) navigator.audioSession.type="playback"; }catch(e){}
+// Fire タブレットなどは、アプリを うらに まわしたり しばらく おいたりすると 音が とまる（suspended）。
+// 画面に ふれる たびに しらべて、とまっていたら ふたたび うごかす（まえは 1回 うごいたら しらべるのを やめていた）
 function unlockAudio(){
-  const c=ac(); if (!c) return;
-  try{ const b=c.createBuffer(1,1,22050), src=c.createBufferSource(); src.buffer=b; src.connect(c.destination); src.start(0); }catch(e){}
-  if (c.state==="running"){ ["touchend","pointerdown","keydown"].forEach(t=>removeEventListener(t,unlockAudio,true)); }
+  if (actx && actx.state==="closed"){ actx=null; }           // こわれていたら 作りなおす
+  const c=ac(); if (!c || c.state==="running") return;
+  try{ c.resume(); const b=c.createBuffer(1,1,22050), src=c.createBufferSource(); src.buffer=b; src.connect(c.destination); src.start(0); }catch(e){}
 }
 ["touchend","pointerdown","keydown"].forEach(t=>addEventListener(t,unlockAudio,true));
 // アプリに もどってきた ときに 音が とまっていたら また うごかす
@@ -1521,7 +1525,7 @@ $("goVs").onclick=()=>{ SE.tap();
   if (!fbReady()){ show("grow"); return; }
   $("gVs").onclick(); };
 // 音の オン／オフ（この端末に おぼえておく）
-function updMute(){ $("muteBtn").textContent=muted()?"🔇 おと オフ":"🔊 おと オン"; }
+function updMute(){ $("muteBtn").textContent=muted()?"🔇 おと オフ":"🔊 おと オン"; $("muteBtn").classList.toggle("mutedon",muted()); }
 $("muteBtn").onclick=()=>{ try{ localStorage.setItem("mm-mute",muted()?"0":"1"); }catch(e){} updMute(); SE.tap(); };
 updMute();
 
