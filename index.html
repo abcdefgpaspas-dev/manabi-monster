@@ -16,6 +16,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="config.js"></script>
 <script src="rika.js?v=1"></script>
+<script src="shakai.js?v=1"></script>
 </head>
 <body>
 <title>まなびモンスター</title>
@@ -1071,6 +1072,7 @@ const UNITS0 = [
 ];
 // 理科（3学期）の 単元を 算数の 単元に まぜる（rika.js）
 if (typeof RIKA_UNITS!=="undefined"){ UNITS3.push(...RIKA_UNITS[3]); UNITS5.push(...RIKA_UNITS[5]); }
+if (typeof SHAKAI_UNITS!=="undefined"){ UNITS3.push(...SHAKAI_UNITS[3]); UNITS5.push(...SHAKAI_UNITS[5]); }
 const UNITS = {3:UNITS3, 5:UNITS5, 0:UNITS0};
 // 4さいの「ことば・ちえ」の もんだい（漢字の かわり）
 function sideQ(g,side){ const on=unitsOn(g), l=on.filter(u=>(u.side||"kazu")===side); return pick(pick(l.length?l:on).gens)(); }
@@ -1085,6 +1087,14 @@ if (!save.rikaV1){
     if (prev){ if(!save.units) save.units={}; save.units[g]=[...new Set([...prev, ...UNITS[g].filter(u=>u.id.startsWith("rika_")).map(u=>u.id)])]; if (g===3) save.units3=save.units[3]; }
   }
   save.rikaV1=1;
+}
+// 社会も 同じように 1回だけ ONにする
+if (!save.shakaiV1){
+  for (const g of [3,5]){
+    const prev=(save.units&&save.units[g]) || (g===3?save.units3:null);
+    if (prev){ if(!save.units) save.units={}; save.units[g]=[...new Set([...prev, ...UNITS[g].filter(u=>u.id.startsWith("shakai_")).map(u=>u.id)])]; if (g===3) save.units3=save.units[3]; }
+  }
+  save.shakaiV1=1;
 }
 // おうちの人が えらんだ 単元から 出題（えらばれていなければ さいしょから 入っている ぶん）
 function unitsOn(g){
@@ -2753,7 +2763,7 @@ function renderSet(){
   const rows=my.map((it,i)=>`<div class="qrow"><span>${esc(it.q)}　→　<b>${esc(it.a)}</b></span><span class="x" data-ci="${i}">✕</span></div>`).join("")
     || `<span class="muted" style="font-size:.82rem">まだ ありません</span>`;
   $("setBody").innerHTML=`
-    <p class="muted" style="margin:0;font-size:.82rem">${g===0?"4さい むけ。もんだいは こえで よみあげます。かず と ことば・ちえ を こうごに 出します。":g===3?"算数は 東書 3年2学期、りかは 啓林館 3年3学期の はんい。":"算数は 東書 5年2学期、りかは 啓林館 5年3学期の はんい。"}いま やりたい ところに しぼれます。</p>
+    <p class="muted" style="margin:0;font-size:.82rem">${g===0?"4さい むけ。もんだいは こえで よみあげます。かず と ことば・ちえ を こうごに 出します。":g===3?"算数は 東書 3年2学期、りかは 啓林館 3年3学期、しゃかいは 教育出版 3年（吹田市）の はんい。":"算数は 東書 5年2学期、りかは 啓林館 5年3学期、しゃかいは 教育出版 5年の はんい。"}いま やりたい ところに しぼれます。</p>
     <div class="unitlist">${uni}</div>
     <div ${g===0?"hidden":""}><h4>かんじの ことば（${defK.length+addK.length}）</h4>
     <div class="chips">${chips}</div>
