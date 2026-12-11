@@ -423,6 +423,43 @@ button.stk{font-weight:inherit;cursor:pointer}
 .onlym input{width:20px;height:20px;accent-color:var(--p5);flex:none}
 .names2 label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:700;min-width:0}
 .names2 input{font-family:var(--body);font-size:1rem;font-weight:700;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-width:0}
+/* ===== ぼうけん ===== */
+.advbtn{background:linear-gradient(100deg,color-mix(in srgb,#8ce99a 40%,var(--card)),color-mix(in srgb,#ffd43b 35%,var(--card)))}
+.tixbtn{background:linear-gradient(90deg,#ffd43b,#fff3bf,#ffd43b);color:#3b2a00;border-color:#e6a700}
+.avinfo{text-align:center;font-weight:700;font-size:.9rem}
+.avlist{display:flex;flex-direction:column;gap:8px}
+.avc{display:flex;align-items:center;gap:10px;text-align:left;border:3px solid var(--ink);border-radius:16px;background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 35%,var(--card)),var(--card) 70%);padding:8px 12px;cursor:pointer;color:var(--ink);font:inherit;box-shadow:0 3px 0 var(--ink)}
+.avc.lock{filter:grayscale(1);opacity:.55}
+.avn{font-family:var(--display);font-size:1.5rem;width:34px;height:34px;border-radius:50%;background:var(--cc);color:#fff;-webkit-text-stroke:1px var(--ink);display:flex;align-items:center;justify-content:center;flex:none;border:2px solid var(--ink)}
+.avt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0} .avt b{font-size:1.05rem}
+.avs{color:#f59f00;font-size:1.1rem;white-space:nowrap;-webkit-text-stroke:.5px #7a4f00}
+.avboss{position:relative;width:150px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center}
+.avboss img{width:100%;height:100%;object-fit:contain} .avboss b{position:absolute;bottom:-4px;font-size:.85rem;background:var(--card);padding:0 8px;border-radius:8px}
+.avboss.sil img{filter:brightness(0) drop-shadow(0 0 8px var(--gc)) drop-shadow(0 0 14px var(--gc))}
+.avpath{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:nowrap}
+.avpath i{font-style:normal;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);background:var(--card);font-size:.95rem;flex:none;opacity:.6}
+.avpath i.done{opacity:.35;filter:grayscale(1)} .avpath i.now{opacity:1;border-color:var(--ink);transform:scale(1.25);box-shadow:0 0 0 3px #ffd43b}
+.avpath i.B{width:36px;height:36px;border-color:#e6a700}
+.avpath b{flex:1;max-width:14px;height:3px;background:var(--line)}
+.avparty{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.avm{display:flex;align-items:center;gap:4px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:3px 5px;cursor:pointer;color:var(--ink);font:inherit;text-align:left;min-width:0}
+.avm>span{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1} .avm b{font-size:.68rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avm.on{border-color:var(--ink);box-shadow:0 0 0 2px #ffd43b} .avm.ko{filter:grayscale(1);opacity:.45}
+.mbar{height:6px;border-radius:4px;background:#ddd;overflow:hidden} .mbar i{display:block;height:100%;background:#40c057}
+.bossb{background:#c92a2a;color:#fff;border-radius:6px;padding:0 5px;margin-right:4px;font-size:.7rem} .bossb.mid{background:#e8590c}
+#bfFoe.mid{width:46%;top:4%} #bfFoe.boss{width:56%;top:0;right:2%}
+#bfFoe.boss img{filter:drop-shadow(0 0 10px #c92a2a) drop-shadow(0 0 22px #7950f2)}
+#bfFoe.rage img{filter:drop-shadow(0 0 12px #ff0000) drop-shadow(0 0 26px #ff6b00) saturate(1.4);animation-duration:.9s}
+.turn.danger{border-color:#e03131;color:#e03131;animation:dng .8s ease-in-out infinite alternate}
+@keyframes dng{to{background:#ffe3e3}}
+.lg-stars3{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:flex;gap:10px;font-size:clamp(2.4rem,12vw,3.6rem)}
+.lg-stars3 span{color:#555;text-shadow:0 0 6px #000} .lg-stars3 span.on{color:#ffd43b;text-shadow:0 0 14px #ffbf00,0 3px 0 #7a4f00}
+.lg-rw{position:absolute;left:50%;top:54%;transform:translateX(-50%);width:min(88vw,380px);background:rgba(20,10,40,.85);border:2px solid #ffd43b;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;font-weight:800;text-align:center}
+.lg-rw .tk{color:#ffe066} .lg-rw .sm{font-size:.8rem;color:#ddd;font-weight:700}
+.av-road{position:absolute;inset:0;width:100%;height:100%}
+.av-dot{position:absolute;width:44px;height:44px;border-radius:50%;background:var(--gc);border:3px solid #fff;box-shadow:0 0 14px var(--gc);display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.av-dot b{position:absolute;right:-8px;bottom:-6px;background:#fff;color:#1d2a30;border-radius:50%;width:20px;height:20px;font-size:.72rem;display:flex;align-items:center;justify-content:center}
+.lg-later{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);background:none;border:none;color:#bbb;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -457,6 +494,7 @@ button.stk{font-weight:inherit;cursor:pointer}
     <button class="mbtn study" id="goStudy"><span id="icStudy"></span><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px"><span class="disp">べんきょうする</span><small>5もん とくと コインが もらえる</small></span></button>
     <button class="mbtn" id="goGrow" style="grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px"><span id="icGrow"></span><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px"><span class="disp">そだてる</span><small id="growSub"></small></span></button>
     <button class="mbtn" id="goVs" style="grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px"><span id="icVs" style="display:flex;flex-direction:row;align-items:center;gap:2px"></span><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px"><span class="disp">たいせん</span><small>べつの スマホと たたかおう</small></span></button>
+    <button class="mbtn advbtn" id="goAdv" style="grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px"><span id="icAdv" style="display:flex;align-items:center"></span><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px"><span class="disp">ぼうけん</span><small id="advSub"></small></span></button>
     <button class="mbtn" id="goGacha"><span id="icGacha"></span><span class="disp">ガチャ</span><small>5コインで 1かい</small></button>
     <button class="mbtn" id="goBook"><span id="icBook"></span><span class="disp">シールちょう</span><small id="bookSub"></small></button>
     <button class="mbtn" id="goTrade" style="grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px"><span id="icTrade"></span><span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px"><span class="disp">こうかん</span><small>ダブった シールを こうかんしよう</small></span></button>
@@ -485,6 +523,7 @@ button.stk{font-weight:inherit;cursor:pointer}
   <div class="taphint" id="tapHint" hidden>カプセルを タップして あけよう！</div>
   <div class="gbtns">
     <button class="btn main" id="pull1">1かい まわす<small>5コイン</small></button>
+    <button class="btn tixbtn" id="pullT" hidden>🎫 チケットで まわす<small id="tixN"></small></button>
     <button class="btn" id="pull10">10かい まわす<small>50コイン・スーパーレア以上 1まい かくてい</small></button>
   </div>
   <div class="rarrow" id="rates"></div>
@@ -570,6 +609,26 @@ button.stk{font-weight:inherit;cursor:pointer}
     <p class="muted" id="gVsNote" style="margin:0;font-size:.85rem;text-align:center" hidden>たいせんは インターネット版（GitHub）で つかえるよ</p>
     <div class="topbar"><button class="ghost" id="gRename">なまえを かえる</button><button class="ghost" id="gChange">あいぼうを かえる</button></div>
   </div></div>
+</div></section>
+
+<!-- ===== ぼうけん ===== -->
+<section id="sAdv" hidden><div class="wrap">
+  <div class="topbar"><button class="ghost" id="avBack">← もどる</button><span class="disp">ぼうけんの ちず</span></div>
+  <div class="avinfo" id="avInfo"></div>
+  <div class="avlist" id="avList"></div>
+  <p class="muted" style="margin:0;font-size:.8rem;text-align:center">もんだいに せいかいで こうげき、まちがえると てきの こうげき。3もん れんぞく せいかいで ひっさつわざ！<br>大ボスを たおすと コインと「スーパーレア以上 かくてい チケット」が もらえるよ（チケットは はじめて クリアした とき）</p>
+</div></section>
+<section id="sAdvRun" hidden><div class="wrap">
+  <div class="topbar"><button class="ghost" id="avRun">にげる</button><span class="disp" id="avCName" style="font-size:.95rem"></span></div>
+  <div class="avpath" id="avPath"></div>
+  <div id="avHost"></div>
+  <div class="avparty" id="avParty"></div>
+  <div class="turn" id="avTurn"></div>
+  <div id="avQ" style="display:contents">
+    <div class="qcard"><div class="qlabel" id="avQLabel"></div><div class="qtext" id="avQText"></div></div>
+    <div class="choices" id="avChoices"></div>
+    <div class="feedback" id="avFb"></div>
+  </div>
 </div></section>
 
 <!-- ===== たいせん（べつの スマホと つうしん） ===== -->
@@ -1405,7 +1464,7 @@ function stkHTML(no,{count=null,isNew=false,size=72,tag="div",attrs="",showCount
 }
 
 // ===================== 画面 =====================
-const SCREENS={title:"sTitle",home:"sHome",study:"sStudy",gacha:"sGacha",book:"sBook",trade:"sTrade",grow:"sGrow",vs:"sVs"};
+const SCREENS={title:"sTitle",home:"sHome",study:"sStudy",gacha:"sGacha",book:"sBook",trade:"sTrade",grow:"sGrow",vs:"sVs",adv:"sAdv",advrun:"sAdvRun"};
 // うけとりそこねた こうかんが あれば うけとる（ホームを ひらいた ときに しらべる）
 let ptChecking=false;
 async function checkPendingTrade(){
@@ -1420,13 +1479,13 @@ async function checkPendingTrade(){
   ptChecking=false;
 }
 function show(k){ Object.values(SCREENS).forEach(id=>$(id).hidden = id!==SCREENS[k]); closeOv(); window.scrollTo(0,0);
-  if (k==="title") renderTitle(); if (k==="home"){ renderHome(); checkPendingTrade(); setTimeout(()=>legendNews(),600); } if (k==="gacha") renderGacha(); if (k==="book") renderBook(); if (k==="grow") renderGrow(); }
+  if (k==="title") renderTitle(); if (k==="home"){ renderHome(); checkPendingTrade(); setTimeout(()=>{ if (!advNews()) legendNews(); },600); } if (k==="adv") renderAdv(); if (k==="gacha") renderGacha(); if (k==="book") renderBook(); if (k==="grow") renderGrow(); }
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ clearTimeout(timer); show(b.dataset.go); });
 let timer=null;
 
 $("heroMons").innerHTML=monSvg(1,64)+monSvg(299,84)+monSvg(62,64);
 $("icStudy").innerHTML=`<span class="coin" style="font-size:1.1rem;padding:8px 14px 8px 8px"><i style="width:28px;height:28px"></i>+</span>`;
-$("icVs").innerHTML=monSvg(29,48,3)+'<b class="disp" style="font-size:1.1rem">VS</b>'+monSvg(66,48,3); $("icGacha").innerHTML=monSvg(124,60); $("icBook").innerHTML=monSvg(183,60); $("icTrade").innerHTML=monSvg(36,48)+monSvg(67,48);
+$("icVs").innerHTML=monSvg(29,48,3)+'<b class="disp" style="font-size:1.1rem">VS</b>'+monSvg(66,48,3); $("icGacha").innerHTML=monSvg(124,60); $("icBook").innerHTML=monSvg(183,60); $("icTrade").innerHTML=monSvg(36,48)+monSvg(67,48); $("icAdv").innerHTML=monSvg(29,48,3)+monSvg(62,48,3)+'<b style="font-size:1.4rem">⚔</b>';
 
 function renderTitle(){
   const n=names();
@@ -1447,6 +1506,8 @@ function renderHome(){
   $("icGrow").innerHTML=monSvg(m?m.no:29,56,m?stOf(m):3);
   $("growSub").innerHTML = m ? `${esc(m.name)} Lv.${m.lv}${evoDue(m)?'・<b style="color:var(--bad)">しんかしそう…！</b>':m.hunger===0?"・おなか ペコペコ":m.poop>=2?"・そうじして！":m.happy===0?"・つまらないよ":""}`
     : "あいぼうを えらんで いっしょに そだてよう";
+  const al=advLeft(u), ac=Object.keys(advData(u).clr).length;
+  $("advSub").textContent=`クリア ${ac} / ${ADV.length}コース ・ きょう のこり ${al}かい`;
   refreshCoins();
 }
 $("goStudy").onclick=()=>{ SE.tap(); startStudy(); };
@@ -1589,7 +1650,8 @@ function renderRates(){
     + (LEGEND_READY&&!open?`<span class="rar rar6">👑 でんせつ：あと ${legNeed()-kinds(u)}しゅるい あつめると…？</span>`:"");
 }
 function renderGacha(){ renderRates(); refreshCoins(); $("caps").innerHTML=""; $("tapHint").hidden=true; G_busy=false; updPull(); }
-function updPull(){ $("pull1").disabled=G_busy||U().coins<COST; $("pull10").disabled=G_busy||U().coins<COST*10; }
+function updPull(){ const u=U(); $("pull1").disabled=G_busy||u.coins<COST; $("pull10").disabled=G_busy||u.coins<COST*10;
+  $("pullT").hidden=!(u.tix>0); $("pullT").disabled=G_busy; $("tixN").textContent=`スーパーレア以上 かくてい（のこり ${u.tix||0}まい）`; }
 let G_busy=false;
 function drawOne(min=1){
   const open=legOpen(U()), pool=RATES.filter(([r])=>r>=min&&(r<6||open)), tot=pool.reduce((a,[,w])=>a+w,0);
@@ -1599,11 +1661,11 @@ function drawOne(min=1){
 }
 $("pull1").onclick=()=>pull(1);
 $("pull10").onclick=()=>pull(10);
-function pull(n){
-  const u=U(); if (G_busy || u.coins<COST*n) return;
+function pull(n,tk){
+  const u=U(); if (G_busy || (tk?!(u.tix>0):u.coins<COST*n)) return;
   G_busy=true; updPull();
-  u.coins-=COST*n; u.pulls+=n;
-  let res=Array.from({length:n},()=>drawOne());
+  if (tk) u.tix--; else u.coins-=COST*n; u.pulls+=n;
+  let res=Array.from({length:n},()=>drawOne(tk?3:1));          // チケットは スーパーレア以上 かくてい
   if (n===10 && !res.some(no=>MONS[no-1].rar>=3)) res[9]=drawOne(3);   // 10れんは スーパーレア以上 かくてい
   const items=res.map(no=>({no, isNew:addMon(u,no)}));
   persist(); refreshCoins(true);
@@ -1858,7 +1920,7 @@ function legendReveal(no){
 
 // モンスターを 50しゅるい あつめたら「でんせつが めざめた」おしらせ（ひとりに 1かいだけ）
 function legendNews(force){
-  const u=U();
+  const u=U(); if (document.querySelector(".lg")) return;
   if (!force && (!legOpen(u) || u.legendNews)) return;
   u.legendNews=1; persist();
   const L=lgLayer(), st={skip:false}; let fin=false;
@@ -2348,6 +2410,7 @@ $("olType").onclick=showTypeChart;
 function olView(id){ ["olLobby","olWait","olBattle"].forEach(x=>$(x).hidden = x!==id); }
 $("gVs").onclick=()=>{
   if (!fbReady()) return;
+  if (A) advExit(); else useField("vs");
   const m=U().pal, mon=MONS[m.no-1];
   O={used:new Set(), mode:O&&O.mode||1};
   // 3たい3 の チーム：まえに えらんだ ものを つかう。たりない ぶんは あいぼう→もっている シールで うめる
@@ -2735,6 +2798,366 @@ function bindSet(){
   document.querySelectorAll(".gt").forEach(b=>b.onclick=()=>{ setG=Number(b.dataset.g); renderSet(); });
   renderSet();
 })();
+// ===================== ぼうけん（モンスター 3たいで コースを すすむ） =====================
+// こうげき＝もんだいに せいかい。まちがえると てきの こうげき。中ボス→大ボス（でんせつ）を たおすと クリア。
+// むずかしさは ADV_TUNE の かずで ちょうせつ できる（大きく すると てきが つよく なる）
+const ADV_MAX=5;                                    // 1にちに ちょうせん できる かいすう
+const ADV_TUNE={hp:1.0, atk:1.0, kaya:0.85};        // てきの つよさ（かやは すこし よわめ）
+const ADV=[ // コース：ぞくせい・なまえ・そらと じめんの いろ
+  {el:2,n:"みどりの もり",     sky:["#c3f0c8","#ecfbe9"],gr:["#8bc96b","#5e9e45"]},
+  {el:0,n:"ほのおの かざん",   sky:["#ffb38a","#ffe3d1"],gr:["#a0522d","#6b3318"]},
+  {el:1,n:"しずくの みずうみ", sky:["#a5d8ff","#e7f5ff"],gr:["#4dabf7","#1c7ed6"]},
+  {el:3,n:"かみなり こうじょう",sky:["#5c5f66","#a6a7ab"],gr:["#868e96","#495057"]},
+  {el:4,n:"こおりの やま",     sky:["#d0ebff","#f8f9fa"],gr:["#e7f5ff","#a5d8ff"]},
+  {el:5,n:"いわの どうくつ",   sky:["#5c4b3b","#8d7660"],gr:["#7a6650","#4f3f30"]},
+  {el:6,n:"そらの つりばし",   sky:["#74c0fc","#e3fafc"],gr:["#c5f6fa","#99e9f2"]},
+  {el:7,n:"ひかりの しんでん", sky:["#fff3bf","#fffdf0"],gr:["#ffe066","#fab005"]},
+  {el:8,n:"やみの おしろ",     sky:["#2b1d4a","#4c3a75"],gr:["#3b2d5c","#1f1633"]},
+  {el:9,n:"ほしの うちゅう",   sky:["#0b0d2e","#2a2f6b"],gr:["#3a3f8f","#1b1e52"]}];
+const ADV_PATH=["e","e","t","e","M","h","e","B"];  // ざこ・ざこ・たからばこ・ざこ・中ボス・いずみ・ざこ・大ボス
+const ADV_IC={e:"⚔",t:"🎁",M:"👹",h:"⛲",B:"👑"};
+let A=null;   // いま すすんでいる ぼうけんの じょうたい
+
+function advData(u){ u.adv=u.adv||{day:"",plays:0,clr:{}}; if (u.adv.day!==today()){ u.adv.day=today(); u.adv.plays=0; } u.tix=u.tix||0; return u.adv; }
+const advLeft=u=>ADV_MAX-advData(u).plays;
+const advOpenC=(u,i)=>i===0 || !!advData(u).clr[i-1];
+const strongVs=el=>ELEMS.map((_,i)=>i).filter(i=>EL_STRONG[i].includes(el));   // その ぞくせいに つよい ぞくせい
+
+// フィールド（たいせんと おなじ 見た目）を ぼうけん画面に かりてくる
+function useField(where){
+  const f=$("olField");
+  if (where==="adv"){ $("avHost").appendChild(f); }
+  else { $("olBattle").querySelector(".wrap").prepend(f); ["--sky1","--sky2","--ground","--ground2"].forEach(v=>f.style.removeProperty(v)); }
+}
+function advTheme(c){ const f=$("olField"); f.style.setProperty("--sky1",c.sky[0]); f.style.setProperty("--sky2",c.sky[1]); f.style.setProperty("--ground",c.gr[0]); f.style.setProperty("--ground2",c.gr[1]); }
+
+// ----- ちず（コースえらび） -----
+function renderAdv(){
+  const u=U(), d=advData(u);
+  $("avInfo").innerHTML=`きょうの のこり <b>${advLeft(u)}</b> / ${ADV_MAX}かい　🎫 チケット <b>${u.tix}</b>まい`;
+  $("avList").innerHTML=ADV.map((c,i)=>{ const open=advOpenC(u,i), s=d.clr[i]||0, col=ELEMS[c.el].body;
+    return `<button class="avc ${open?"":"lock"}" data-i="${i}" style="--cc:${col}">
+      <span class="avn">${i+1}</span><span class="avt"><b>${open?c.n:"？？？"}</b><small>${open?elChip(c.el):"まえの コースを クリアすると ひらく"}</small></span>
+      <span class="avs">${open?(s?"★".repeat(s)+"☆".repeat(3-s):"<small>NEW</small>"):"🔒"}</span></button>`; }).join("");
+  $("avList").querySelectorAll(".avc").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if (!advOpenC(U(),i)){ SE.ng(); toast("まえの コースを クリアしよう！"); return; } SE.tap(); advCourse(i); });
+}
+function advTeam(){
+  const u=U(), own=MONS.filter(x=>has(u,x.no)).map(x=>x.no);
+  let t=((save.advTeam||{})[cur]||[]).filter(n=>own.includes(n));
+  if (u.pal && !t.includes(u.pal.no) && t.length<3 && own.includes(u.pal.no)) t.unshift(u.pal.no);
+  for (const n of own) if (t.length<3 && !t.includes(n)) t.push(n);
+  return t.slice(0,3);
+}
+function advCourse(i){
+  const u=U(), c=ADV[i], s=advData(u).clr[i]||0, team=advTeam(), boss=301+c.el, good=strongVs(c.el);
+  const slot=(no,k)=>{ if (!no) return `<div class="tslot" data-k="${k}"><span class="tn">${k+1}ばんめ</span><span class="muted">タップして えらぶ</span></div>`;
+    const p=memberOf(no), e=effOf(MONS[no-1].el,c.el);
+    return `<div class="tslot filled" data-k="${k}"><span class="tn">${k+1}ばんめ</span>${monSvg(no,56,p.st)}<span>${esc(p.name)}</span><span class="tn">${EL_ICON[MONS[no-1].el]} こうげき${p.atk}</span>${e>1?'<span class="pk-good" style="font-size:.7rem">ばつぐん！</span>':e<1?'<span class="pk-bad" style="font-size:.7rem">いまひとつ</span>':""}</div>`; };
+  overlay(`<h3>コース${i+1}　${c.n}</h3>
+    <div class="avboss ${s?"":"sil"}" style="--gc:${ELEMS[c.el].body}"><img src="${monSrc(boss,3)}" alt=""><b>${s?"大ボス "+esc(stName(boss,3)):"大ボス ？？？"}</b></div>
+    <p style="margin:0;font-size:.85rem;font-weight:700">てきは ${elChip(c.el)} が おおいよ。<br>おすすめ：${good.map(elChip).join(" ")}</p>
+    <div class="teamrow" id="avSlots" style="width:100%">${[0,1,2].map(k=>slot(team[k],k)).join("")}</div>
+    <button class="ghost typebtn" id="avType">ぞくせい ひょうを みる</button>
+    <button class="btn main" id="avGo" style="width:100%" ${advLeft(u)<=0||team.length<3?"disabled":""}>しゅっぱつ！<small>きょう のこり ${advLeft(u)}かい</small></button>
+    ${team.length<3?'<p class="muted" style="margin:0;font-size:.85rem">モンスターが 3たい ひつようだよ。ガチャで あつめよう！</p>':advLeft(u)<=0?'<p class="muted" style="margin:0;font-size:.85rem">きょうは もう おしまい。また あした ちょうせんしよう！</p>':""}
+    <button class="ghost" id="avClose">やめる</button>`);
+  $("avClose").onclick=closeOv;
+  $("avType").onclick=()=>{ showTypeChart(); $("tcClose").onclick=()=>advCourse(i); };
+  $("ovPanel").querySelectorAll("#avSlots .tslot").forEach(d=>d.onclick=()=>{ const k=+d.dataset.k;
+    openPicker(cur,`${k+1}ばんめに つれていく モンスター`,no=>{ const t=advTeam(), j=t.indexOf(no); if (j>=0) t[j]=t[k]; t[k]=no;
+      save.advTeam=save.advTeam||{}; save.advTeam[cur]=t; persist(); advCourse(i); }); });
+  $("avGo").onclick=()=>{ if (advLeft(U())<=0) return; SE.tap(); closeOv(); advStart(i,team); };
+}
+
+// ----- ぼうけん スタート -----
+function advStart(ci,team){
+  const u=U(); advData(u).plays++; persist();
+  const c=ADV[ci];
+  A={ci, c, i:-1, used:new Set(), combo:0, nq:0, nok:0, ko:0, coins:0, beat:0, lock:true,
+     team:team.map(no=>{ const p=memberOf(no), mx=40+p.lv+(p.st-1)*8+MONS[no-1].rar*3; return Object.assign(p,{mx,hp:mx,ko:false}); }), act:0};
+  show("advrun"); useField("adv"); advTheme(c);
+  $("avCName").textContent=`コース${ci+1} ${c.n}`;
+  $("bfFoe").style.opacity=0; setSide("bfMe",A.team[0]); advBars(); advParty(); advPathDraw();
+  advNext();
+}
+function advPathDraw(){ $("avPath").innerHTML=ADV_PATH.map((t,k)=>`<i class="${k<A.i?"done":k===A.i?"now":""} ${t}">${ADV_IC[t]}</i>`).join('<b></b>'); }
+function advBar(id,hp,mx){ const v=Math.max(0,hp)/mx*100, i=$(id); i.style.width=v+"%"; i.style.background=v>50?"var(--hpok)":v>20?"var(--hpmid)":"var(--hplow)"; }
+function advBars(){
+  const p=A.team[A.act];
+  $("olN1").innerHTML=`${esc(p.name)} ${EL_ICON[MONS[p.no-1].el]} ${Math.max(0,p.hp)}/${p.mx}`; advBar("olH1",p.hp,p.mx);
+  if (A.foe){ const f=A.foe; $("olN2").innerHTML=`${f.kind==="B"?'<span class="bossb">大ボス</span>':f.kind==="M"?'<span class="bossb mid">中ボス</span>':""}${esc(f.name)} ${EL_ICON[f.el]}`; advBar("olH2",f.hp,f.mx); }
+}
+function advParty(){
+  $("avParty").innerHTML=A.team.map((p,k)=>`<button class="avm ${k===A.act?"on":""} ${p.ko?"ko":""}" data-k="${k}">${monSvg(p.no,40,p.st)}<span><b>${esc(p.name)}</b><span class="mbar"><i style="width:${Math.max(0,p.hp)/p.mx*100}%"></i></span></span></button>`).join("");
+  $("avParty").querySelectorAll(".avm").forEach(b=>b.onclick=()=>{ const k=+b.dataset.k, p=A.team[k];
+    if (A.lock || k===A.act || p.ko) return; SE.tap(); advSwap(k,true); });
+}
+// こうたい（いつでも OK。てきの つよさを みて えらぼう）
+async function advSwap(k,manual){
+  A.act=k; const p=A.team[k]; setSide("bfMe",p); advBars(); advParty();
+  $("bfMe").animate([{transform:"scale(.2) translateY(-40px)",opacity:0},{transform:"scale(1.15)",opacity:1},{transform:"scale(1)"}],{duration:500,easing:"cubic-bezier(.3,1.6,.5,1)"});
+  bfPop("bf-ban",`いけっ！ ${p.name}`); SE.fan(2);
+  if (manual && A.foe){ const e=effOf(MONS[p.no-1].el,A.foe.el); if (e>1) setTimeout(()=>bfPop("bf-ban","あいしょう ばつぐん！"),700); }
+}
+// つぎの マスへ
+async function advNext(){
+  A.i++; A.foe=null; advPathDraw();
+  if (A.i>=ADV_PATH.length) return advClear();
+  const t=ADV_PATH[A.i];
+  $("avQ").style.display="none"; $("avTurn").innerHTML=`<span>すすめ！</span><span>${A.i+1} / ${ADV_PATH.length}</span>`; $("avTurn").className="turn";
+  await waitMs(500);
+  if (t==="t") return advTreasure();
+  if (t==="h") return advSpring();
+  advFight(t);
+}
+function advTreasure(){
+  const n=rnd(3,6)+Math.floor(A.ci/2); A.coins+=n; SE.open(); setTimeout(()=>SE.coin(),200);
+  overlay(`<h2>🎁 たからばこ！</h2><span class="coin" style="font-size:1.4rem;padding:8px 18px 8px 10px"><i style="width:30px;height:30px"></i>+${n}</span><p class="muted" style="margin:0">コインは クリアしたら もらえるよ</p><button class="btn main" id="avOk" style="width:100%">すすむ</button>`);
+  $("avOk").onclick=()=>{ SE.tap(); closeOv(); advNext(); };
+}
+function advSpring(){
+  A.team.forEach(p=>{ if (!p.ko) p.hp=Math.min(p.mx,p.hp+Math.round(p.mx*.4)); });
+  advBars(); advParty(); SE.sparkle(0,12);
+  overlay(`<h2>⛲ かいふくの いずみ</h2><p style="margin:0;font-weight:800">げんきな モンスターの HPが すこし かいふくした！</p><p class="muted" style="margin:0;font-size:.85rem">たおれた なかまは もどらないよ…<br>この さきに 大ボスが まっている！</p><button class="btn main" id="avOk" style="width:100%">すすむ</button>`);
+  $("avOk").onclick=()=>{ SE.tap(); closeOv(); advNext(); };
+}
+// てきを つくる
+function advMakeFoe(kind){
+  const k=A.ci, el=A.c.el, late=A.i>4?1.15:1, kaya=cur===0?ADV_TUNE.kaya:1;
+  let no, st, hp, atk;
+  const G=1+0.05*k;                                   // うしろの コースほど ぐんと つよく なる
+  if (kind==="B"){ no=301+el; st=3; hp=190+28*k; atk=14+2.2*k; }
+  else if (kind==="M"){ no=pick(MONS.filter(m=>m.el===el && !m.legend && m.rar>=4)).no; st=3; hp=80+14*k; atk=11+1.8*k; }
+  else { const e=Math.random()<.75?el:rnd(0,9); no=pick(MONS.filter(m=>m.el===e && !m.legend && m.rar<=3)).no; st=k<3?1:k<6?rnd(1,2):rnd(2,3); hp=(26+6*k)*late; atk=(7+1.3*k)*late; }
+  hp=Math.round(hp*G*ADV_TUNE.hp); atk=atk*G*ADV_TUNE.atk*kaya;
+  return {kind, no, st, el:MONS[no-1].el, name:stName(no,st), mx:hp, hp, atk, round:0, charge:false};
+}
+async function advFight(kind){
+  A.foe=advMakeFoe(kind); const f=A.foe;
+  if (kind==="B") await advBossIntro(f);
+  setSide("bfFoe",f); $("bfFoe").classList.add(kind==="B"?"boss":kind==="M"?"mid":"zako"); advBars();
+  $("bfFoe").animate([{transform:"translateX(60%)",opacity:0},{transform:"none",opacity:1}],{duration:500,easing:"ease-out"});
+  if (kind==="M"){ bfPop("bf-ban","中ボスが あらわれた！"); legSE.rumble(1); bfAnim($("olField"),"shake",400); }
+  else if (kind==="e"){ bfPop("bf-ban",`${f.name}が あらわれた！`); tone(N(7),0,.1,"square",.08); tone(N(12),.1,.15,"square",.08); }
+  await waitMs(kind==="B"?600:1100);
+  advQ();
+}
+// 大ボス とうじょう（くらくなって ゴゴゴ… → シルエット → すがたを あらわす）
+function advBossIntro(f){
+  return new Promise(res=>{
+    const L=lgLayer(), st={skip:false}; let done=false;
+    const fin=()=>{ if (done) return; done=true; L.animate([{opacity:1},{opacity:0}],{duration:400}).onfinish=()=>{ L.remove(); res(); }; };
+    L.onclick=()=>{ st.skip=true; };
+    (async()=>{
+      legSE.rumble(2.2);
+      const a=lgText(L,"lg-mid","ゴゴゴゴ……","22%"); await lgWait(st,1500);
+      const m=document.createElement("div"); m.className="lg-mon lg-sil"; m.style.setProperty("--gc",ELEMS[f.el].body); m.innerHTML=`<img src="${monSrc(f.no,3)}" alt="">`; L.appendChild(m);
+      m.animate([{transform:"translate(-50%,-50%) scale(.3)",opacity:0},{transform:"translate(-50%,-50%) scale(1)",opacity:1}],{duration:900,easing:"ease-out",fill:"both"});
+      await lgWait(st,1400); a.remove();
+      legSE.thunder(); lgFlash(L,"#fff",600); m.classList.remove("lg-sil");
+      L.querySelector(".lg-rays").animate([{opacity:0},{opacity:.3}],{duration:700,fill:"forwards"});
+      lgText(L,"lg-mid","大ボス あらわる！","10%"); lgText(L,"lg-big",f.name,"78%"); legSay(`大ボス、${f.name}が あらわれた！`);
+      tone(N(0),0,1.2,"sawtooth",.07,N(-12));
+      await lgWait(st,2300); fin();
+    })();
+  });
+}
+const AIDS={label:"avQLabel",text:"avQText",fb:"avFb",ch:"avChoices"};
+function advQ(){
+  const f=A.foe;
+  A.q=Math.random()<0.5 ? q2(cur,A.used) : gen(cur); A.lock=false; A.t0=Date.now();
+  $("avQ").style.display="contents";
+  const need=3-A.combo;
+  $("avTurn").className="turn p"+cur+(f.charge?" danger":"");
+  $("avTurn").innerHTML=f.charge?`<span>⚠ ${esc(f.name)}が ちからを ためている！</span><span>せいかいで ふせげ！</span>`
+    :`<span>こたえて こうげき！</span><span>ひっさつまで ${"●".repeat(A.combo)}${"○".repeat(need)}</span>`;
+  renderQ(A.q, AIDS, advAnswer);
+}
+async function advAnswer(c,btn){
+  if (A.lock) return; A.lock=true;
+  const q=A.q, u=U(), ok=String(c)===String(q.a), fast=(Date.now()-A.t0)/1000<8, f=A.foe, me=A.team[A.act];
+  markChoices("avChoices",q); kanjiBook(cur,q,ok); if (u.pal) palGain(u.pal,ok,fast,!!q.kanji);
+  A.nq++; if (ok) A.nok++; f.round++;
+  if (ok){
+    A.combo++; const sp=A.combo>=3; if (sp) A.combo=0;
+    const eff=effOf(MONS[me.no-1].el,f.el), dmg=Math.max(1,Math.round((me.atk+(fast?3:0))*eff*(sp?2:1)*(.9+Math.random()*.2)));
+    sOK(); $("avFb").className="feedback ok";
+    $("avFb").innerHTML=`せいかい！ ${dmg} ダメージ${sp?"（ひっさつ！）":fast?"（はやわざ）":""}${eff>1?'<span class="eff" style="color:#2f9e44">こうかは ばつぐん！</span>':eff<1?'<span class="eff" style="color:#e03131">いまひとつ…</span>':""}`;
+    const guard=f.charge; f.charge=false;
+    f.hp=Math.max(0,f.hp-dmg);
+    await advAnim("me",{ok:true,dmg,eff,sp,st:me.st,el:MONS[me.no-1].el,ko:f.hp<=0});
+    if (guard && f.hp>0){ bfPop("bf-ban","ガード せいこう！"); SE.sparkle(0,8); await waitMs(900); }
+    if (f.hp<=0) return advBeat();
+  } else {
+    A.combo=0; sNG(); btn.classList.add("ng"); $("avFb").className="feedback ng";
+    $("avFb").innerHTML=`ざんねん… こたえは ${q.pic?picHTML(q.a):fmt(q.a)}`+exHTML(q);
+    const big=f.charge; f.charge=false;
+    if (await advFoeAtk(big)) return;
+  }
+  // ボスの こうどう：3ターンごとに ちからを ためる（つぎ まちがえると 大ダメージ）。中ボスは 3ターンごとに こうげき
+  const rage=f.kind==="B" && f.hp<f.mx/2;
+  if (f.kind==="B" && f.round%3===0 && !f.charge){ f.charge=true; bfPop("bf-ban","ちからを ためている…！"); legSE.rumble(.8); await waitMs(1000); }
+  else if (ok && ((f.kind==="M" && f.round%3===0) || (rage && f.round%4===2))){ await waitMs(300); if (await advFoeAtk(false)) return; }
+  if (rage && !f.rage){ f.rage=true; bfPop("bf-ban",`${f.name}は おこった！`); $("bfFoe").classList.add("rage"); tone(N(-5),0,.8,"sawtooth",.08,N(-12)); await waitMs(1100); }
+  advAfter(ok,q);
+}
+function advAfter(ok,q){
+  advBars(); advParty();
+  if (ok || !q.ex) setTimeout(advQ, ok?700:1400);
+  else { $("avFb").insertAdjacentHTML("beforeend",'<button class="btn main exnext" id="avExNext">わかった！ つぎへ</button>'); $("avExNext").onclick=()=>{ SE.tap(); advQ(); }; }
+}
+// てきの こうげき。ぜんめつしたら true
+async function advFoeAtk(big){
+  const f=A.foe, me=A.team[A.act], eff=effOf(f.el,MONS[me.no-1].el);
+  const dmg=Math.max(1,Math.round(f.atk*eff*(f.rage?1.25:1)*(big?2.2:1)*(.9+Math.random()*.2)));
+  me.hp=Math.max(0,me.hp-dmg);
+  await advAnim("foe",{ok:true,dmg,eff,sp:big,st:f.st,el:f.el,big,ko:me.hp<=0});
+  advBars(); advParty();
+  if (me.hp>0) return false;
+  me.ko=true; A.ko++; advParty();
+  const left=A.team.map((p,k)=>({p,k})).filter(o=>!o.p.ko);
+  if (!left.length){ await waitMs(400); advLose(); return true; }
+  await advPick();
+  return false;
+}
+// たおれたら つぎの 1たいを えらぶ（あいしょうを みせる）
+function advPick(){
+  return new Promise(res=>{
+    const f=A.foe;
+    const rows=A.team.map((x,i)=>({x,i})).filter(o=>!o.x.ko).map(({x,i})=>{ const el=MONS[x.no-1].el, atk=effOf(el,f.el), def=effOf(f.el,el);
+      return `<button class="pkrow" data-i="${i}">${monSvg(x.no,56,x.st)}<span class="pkinfo"><b>${esc(x.name)}</b><span class="tn">${EL_ICON[el]} HP ${x.hp}/${x.mx} ・ こうげき${x.atk}</span>${atk>1?'<span class="pk-good">こうかは ばつぐん！</span>':atk<1?'<span class="pk-bad">いまひとつ…</span>':'<span class="pk-mid">ふつう</span>'}${def>1?'<span class="pk-bad" style="font-size:.72rem">てきの こうげきに よわい</span>':def<1?'<span class="pk-good" style="font-size:.72rem">てきの こうげきに つよい</span>':""}</span></button>`; }).join("");
+    overlay(`<h3>つぎの モンスターを えらぼう！</h3><div class="pkfoe">てき：${monSvg(f.no,48,f.st)}<b>${esc(f.name)}</b> ${elChip(f.el)}</div><div class="pklist">${rows}</div>`);
+    $("ovPanel").querySelectorAll(".pkrow").forEach(b=>b.onclick=async()=>{ SE.tap(); closeOv(); await advSwap(+b.dataset.i,false); await waitMs(700); res(); });
+  });
+}
+// こうげき アニメ（たいせんの 演出を つかう）
+async function advAnim(side,o){
+  const fromId=side==="me"?"bfMe":"bfFoe", toId=side==="me"?"bfFoe":"bfMe", col=ELEMS[o.el].body, big=o.sp&&(o.st===3||o.big);
+  const move=o.sp?MOVES[o.el][Math.max(1,o.st)-1]:MOVES[o.el][0];
+  SE.tap(); tone(330,0,.06,"square",.1);
+  if (o.sp){ bfCutin(o.big?`${move}（ためこうげき）`:move, side==="foe"); SE.sparkle(0,8); await waitMs(1250); }
+  if (big) bfFlash(`radial-gradient(circle,${col}aa,#0008)`);
+  await bfAnim($(fromId),side==="me"?"lunge-me":"lunge-foe",300);
+  await bfShot(fromId,toId,col);
+  if (big){ bfPillar(toId,col); bfBurst(toId,"#ffe066",26); }
+  bfBurst(toId,col,big?40:o.sp?30:18); noise(0,.25,.3,600,1); tone(120,0,.25,"sawtooth",.12,60);
+  bfAnim($(toId),"hit",500); if (o.sp||side==="foe"&&A.foe.kind!=="e") bfAnim($("olField"),"shake",400);
+  const c=bfCenter(toId); bfPop("bf-num","-"+o.dmg,c.x-30,c.y-50);
+  advBars();
+  await waitMs(350);
+  if (o.eff>1){ bfPop("bf-ban","こうかは ばつぐん！"); [0,4,7,12,16].forEach((k,i)=>tone(N(19+k),i*.05,.12,"square",.06)); await waitMs(900); }
+  else if (o.eff<1){ bfPop("bf-ban","いまひとつ…"); tone(300,0,.25,"triangle",.1,200); await waitMs(900); }
+  await waitMs(450);
+  if (o.ko){ bfPop("bf-ban","たおれた！"); await bfAnim($(toId),"faint",800); $(toId).style.opacity=0; }
+}
+// てきを たおした
+async function advBeat(){
+  const f=A.foe; A.beat++;
+  $("bfFoe").classList.remove("boss","mid","zako","rage");
+  if (f.kind==="B") return advNext();               // 大ボスは クリア演出へ
+  if (f.kind==="M"){ legSE.fanfare(); bfPop("bf-ban","中ボスを たおした！"); await waitMs(1600); }
+  else { SE.win(); await waitMs(700); }
+  advNext();
+}
+// ----- クリア -----
+function advClear(){
+  const u=U(), d=advData(u), ci=A.ci, first=!d.clr[ci], acc=A.nq?A.nok/A.nq:1;
+  const stars=1+(A.ko===0?1:0)+(acc>=.85?1:0), last=ci===ADV.length-1;
+  const coins=A.coins+12+3*ci, tix=first?(last?3:1):0;
+  d.clr[ci]=Math.max(d.clr[ci]||0,stars); u.coins+=coins; u.tix=(u.tix||0)+tix;
+  if (first && last) u.advHero=1;
+  persist(); clearTimeout(timer);
+  const L=lgLayer(), st={skip:false};
+  L.onclick=()=>{ st.skip=true; };
+  (async()=>{
+    lgFlash(L,"#fff",800); legSE.fanfare(); lgBurst(L,70,["#ffd43b","#fff","#ff8787","#74c0fc","#8ce99a"]);
+    L.querySelector(".lg-rays").animate([{opacity:0},{opacity:.4}],{duration:800,fill:"forwards"});
+    const m=document.createElement("div"); m.className="lg-mon"; m.style.top="34%"; m.innerHTML=`<img src="${monSrc(A.foe?A.foe.no:301+A.c.el,3)}" alt="" style="filter:grayscale(.6) brightness(.7)">`; L.appendChild(m);
+    m.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(-50%,-30%) scale(.7)",opacity:.35}],{duration:1400,fill:"forwards"});
+    lgText(L,"lg-big","大ボス げきは！！","7%"); legSay("やったー！ 大ボスを たおした！");
+    await lgWait(st,1500);
+    lgText(L,"lg-mid",`コース${ci+1} クリア！`,"15%");
+    const sd=document.createElement("div"); sd.className="lg-stars3"; L.appendChild(sd);
+    for (let k=0;k<3;k++){ const s=document.createElement("span"); s.textContent=k<stars?"★":"☆"; s.className=k<stars?"on":""; sd.appendChild(s);
+      s.animate([{transform:"scale(0) rotate(-90deg)"},{transform:"scale(1.4)"},{transform:"scale(1)"}],{duration:450,delay:k*350,fill:"both",easing:"cubic-bezier(.3,1.6,.5,1)"});
+      if (k<stars) tone(N(12+[0,4,7][k]),k*.35+.2,.3,"square",.07,null,true); }
+    await lgWait(st,1400);
+    const box=document.createElement("div"); box.className="lg-rw";
+    box.innerHTML=`<div>🪙 コイン +${coins}</div>${tix?`<div class="tk">🎫 スーパーレア以上 かくてい チケット ×${tix}</div>`:""}
+      <div class="sm">${A.ko===0?"★ だれも たおれなかった！":"☆ だれも たおれずに クリア"}<br>${acc>=.85?"★":"☆"} せいかいりつ ${Math.round(acc*100)}%（85%いじょうで ★）</div>
+      ${first&&last?'<div class="tk">👑 しょうごう「でんせつの ぼうけんしゃ」</div>':""}`;
+    L.appendChild(box); box.animate([{opacity:0,transform:"translate(-50%,20px)"},{opacity:1,transform:"translate(-50%,0)"}],{duration:500,fill:"both"});
+    if (tix) SE.fan(5);
+    const b1=document.createElement("button"); b1.className="lg-btn"; b1.textContent=tix?"ガチャで チケットを つかう！":"ちずに もどる"; L.appendChild(b1);
+    b1.onclick=e=>{ e.stopPropagation(); SE.tap(); L.remove(); advExit(); show(tix?"gacha":"adv"); };
+    L.onclick=()=>{};
+  })();
+}
+function advLose(){
+  const u=U(), f=A.foe, coins=A.beat; u.coins+=coins; persist();
+  const near=f&&f.kind==="B"?Math.round(f.hp/f.mx*100):null;
+  SE.ng(); tone(N(-5),.3,.9,"triangle",.1,N(-12));
+  overlay(`<h2>ぜんめつ…</h2><p style="margin:0;font-weight:800">${f?esc(f.name)+"に":""} やられて にげかえった…</p>
+    ${near!==null?`<p style="margin:0;font-weight:800;color:var(--bad)">大ボスの HP のこり ${near}%！ あと すこし！</p>`:""}
+    <p class="muted" style="margin:0;font-size:.85rem">ヒント：${elChip(A.c.el)} の てきには ${strongVs(A.c.el).map(elChip).join(" ")} が つよいよ。<br>まちがえると てきの こうげき。「ためている」ときは とくに ちゅうい！</p>
+    ${coins?`<p style="margin:0">たおした てき ${coins}たいぶん　+${coins}コイン</p>`:""}
+    <p style="margin:0">きょうの のこり ${advLeft(u)}かい</p>
+    <button class="btn main" id="avOk" style="width:100%">ちずに もどる</button>`);
+  $("avOk").onclick=()=>{ SE.tap(); advExit(); show("adv"); };
+}
+function advExit(){ A=null; useField("vs"); $("bfFoe").classList.remove("boss","mid","zako","rage"); $("bfFoe").style.opacity=1; }
+$("goAdv").onclick=()=>{ SE.tap(); show("adv"); };
+$("avBack").onclick=()=>{ SE.tap(); show("home"); };
+$("avRun").onclick=()=>{
+  overlay(`<h3>にげる？</h3><p style="margin:0">ちょうせん かいすうは もどらないよ。</p><button class="btn" id="avRunY" style="width:100%">にげる</button><button class="btn main" id="avRunN" style="width:100%">たたかう！</button>`);
+  $("avRunN").onclick=closeOv; $("avRunY").onclick=()=>{ advExit(); show("adv"); };
+};
+// ガチャの チケット（スーパーレア以上 かくてい）
+$("pullT").onclick=()=>pull(1,true);
+
+// ----- 「ぼうけん」が はじまる おしらせ（ひとりに 1かい） -----
+function advNews(force){
+  const u=U(); if (!force && u.advNews) return false;
+  if (document.querySelector(".lg")) return false;
+  u.advNews=1; persist();
+  const L=lgLayer(), st={skip:false}; let fin=false;
+  const finish=()=>{ if (fin) return; fin=true; L.animate([{opacity:1},{opacity:0}],{duration:400}).onfinish=()=>L.remove(); };
+  L.onclick=()=>{ st.skip=true; };
+  (async()=>{
+    legSE.rumble(2);
+    const a=lgText(L,"lg-mid","……なにかが きこえる……","30%"); await lgWait(st,1700);
+    a.remove(); const b=lgText(L,"lg-mid","ふるい ちずが ひかりだした！","12%"); lgFlash(L,"#ffe8a3",600); SE.sparkle(0,10);
+    // 10この コースが すごろくの ように ならぶ
+    const W=Math.min(window.innerWidth,520), H=window.innerHeight, pts=ADV.map((c,i)=>({x:50+Math.sin(i*1.25)*30, y:84-i*6.6}));
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg"); svg.setAttribute("class","av-road"); svg.setAttribute("viewBox","0 0 100 100"); svg.setAttribute("preserveAspectRatio","none");
+    svg.innerHTML=`<polyline points="${pts.map(p=>p.x+","+p.y).join(" ")}" fill="none" stroke="#ffe066" stroke-width=".8" stroke-dasharray="2 1.5" vector-effect="non-scaling-stroke" style="stroke-width:4px"/>`;
+    L.appendChild(svg);
+    svg.animate([{clipPath:"inset(100% 0 0 0)"},{clipPath:"inset(0 0 0 0)"}],{duration:2600,fill:"both"});
+    ADV.forEach((c,i)=>{ const d=document.createElement("div"); d.className="av-dot"; d.style.left=pts[i].x+"%"; d.style.top=pts[i].y+"%"; d.style.setProperty("--gc",ELEMS[c.el].body);
+      d.innerHTML=`<span>${EL_ICON[c.el]}</span><b>${i+1}</b>`; L.appendChild(d);
+      d.animate([{transform:"translate(-50%,-50%) scale(0)"},{transform:"translate(-50%,-50%) scale(1.3)"},{transform:"translate(-50%,-50%) scale(1)"}],{duration:450,delay:i*250,fill:"both",easing:"cubic-bezier(.3,1.6,.5,1)"});
+      tone(N(12+[0,2,4,5,7,9,11,12,14,16][i]),i*.25,.2,"triangle",.12,null,true); });
+    await lgWait(st,3000);
+    // いちばん うえ（コース10）に なぞの 大ボス
+    const m=document.createElement("div"); m.className="lg-mon lg-sil"; m.style.cssText="top:9%;width:min(30vw,140px);--gc:#b197fc"; m.innerHTML=`<img src="${monSrc(310,3)}" alt="">`; L.appendChild(m);
+    m.animate([{opacity:0,transform:"translate(-50%,-50%) scale(.4)"},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],{duration:900,fill:"both"});
+    b.remove(); lgText(L,"lg-sm","さいごに まつのは…？","18%"); legSE.thunder(); await lgWait(st,2000);
+    L.querySelectorAll(".av-dot,.av-road,.lg-mon,.lg-txt").forEach(x=>x.animate([{opacity:1},{opacity:.15}],{duration:500,fill:"forwards"}));
+    lgFlash(L,"#fff",700); legSE.fanfare(); lgBurst(L,60,["#ffd43b","#fff","#ff8787","#8ce99a"]);
+    L.querySelector(".lg-rays").animate([{opacity:0},{opacity:.35}],{duration:800,fill:"forwards"});
+    const t1=lgText(L,"lg-big","ぼうけん かいほう！","36%"); legSay("ぼうけん かいほう！ モンスター 3たいで、10この コースに ちょうせんしよう！");
+    lgText(L,"lg-sm","モンスター 3たいで 10この コースに ちょうせん！","48%");
+    lgText(L,"lg-sm",`もんだいに こたえて こうげき。大ボスを たおすと ごほうび！（1にち ${ADV_MAX}かい）`,"54%");
+    const btn=document.createElement("button"); btn.className="lg-btn"; btn.textContent="ぼうけんに でる！"; L.appendChild(btn);
+    btn.animate([{transform:"translateX(-50%) scale(0)"},{transform:"translateX(-50%) scale(1.1)"},{transform:"translateX(-50%) scale(1)"}],{duration:500,fill:"both"});
+    btn.onclick=e=>{ e.stopPropagation(); SE.tap(); finish(); show("adv"); };
+    const later=document.createElement("button"); later.className="lg-later"; later.textContent="あとで"; L.appendChild(later);
+    later.onclick=e=>{ e.stopPropagation(); finish(); };
+    L.onclick=()=>{};
+  })();
+  return true;
+}
+
 show("title");
 </script>
 
