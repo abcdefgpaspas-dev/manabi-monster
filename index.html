@@ -616,7 +616,7 @@ button.stk{font-weight:inherit;cursor:pointer}
   <div class="topbar"><button class="ghost" id="avBack">← もどる</button><span class="disp">ぼうけんの ちず</span></div>
   <div class="avinfo" id="avInfo"></div>
   <div class="avlist" id="avList"></div>
-  <p class="muted" style="margin:0;font-size:.8rem;text-align:center">もんだいに せいかいで こうげき、まちがえると てきの こうげき。3もん れんぞく せいかいで ひっさつわざ！<br>大ボスを たおすと コインと「スーパーレア以上 かくてい チケット」が もらえるよ（チケットは はじめて クリアした とき）</p>
+  <p class="muted" style="margin:0;font-size:.8rem;text-align:center">もんだいに せいかいで こうげき、まちがえると てきの こうげき。3もん れんぞく せいかいで ひっさつわざ！<br>大ボスは せいかいしても はんげきしてくる。1ぴきだけ つよくても かてないよ。3たいの ぞくせいを よく かんがえよう！<br>大ボスを たおすと コインと「スーパーレア以上 かくてい チケット」が もらえるよ（チケットは はじめて クリアした とき）</p>
 </div></section>
 <section id="sAdvRun" hidden><div class="wrap">
   <div class="topbar"><button class="ghost" id="avRun">にげる</button><span class="disp" id="avCName" style="font-size:.95rem"></span></div>
@@ -2841,6 +2841,9 @@ function renderAdv(){
       <span class="avs">${open?(s?"★".repeat(s)+"☆".repeat(3-s):"<small>NEW</small>"):"🔒"}</span></button>`; }).join("");
   $("avList").querySelectorAll(".avc").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if (!advOpenC(U(),i)){ SE.ng(); toast("まえの コースを クリアしよう！"); return; } SE.tap(); advCourse(i); });
 }
+// ぼうけんでの つよさ。レア度・しんか・レベルの さを ちいさく して、1ぴきだけ つよくても かてない ように する
+function advStat(no){ const p=memberOf(no), r=MONS[no-1].rar;
+  return Object.assign(p,{atk:Math.round(9+r*1.5+(p.st-1)*2.5+Math.floor(p.lv/4)), mx:Math.round(45+r*3+(p.st-1)*6+p.lv/2)}); }
 function advTeam(){
   const u=U(), own=MONS.filter(x=>has(u,x.no)).map(x=>x.no);
   let t=((save.advTeam||{})[cur]||[]).filter(n=>own.includes(n));
@@ -2851,8 +2854,8 @@ function advTeam(){
 function advCourse(i){
   const u=U(), c=ADV[i], s=advData(u).clr[i]||0, team=advTeam(), boss=301+c.el, good=strongVs(c.el);
   const slot=(no,k)=>{ if (!no) return `<div class="tslot" data-k="${k}"><span class="tn">${k+1}ばんめ</span><span class="muted">タップして えらぶ</span></div>`;
-    const p=memberOf(no), e=effOf(MONS[no-1].el,c.el);
-    return `<div class="tslot filled" data-k="${k}"><span class="tn">${k+1}ばんめ</span>${monSvg(no,56,p.st)}<span>${esc(p.name)}</span><span class="tn">${EL_ICON[MONS[no-1].el]} こうげき${p.atk}</span>${e>1?'<span class="pk-good" style="font-size:.7rem">ばつぐん！</span>':e<1?'<span class="pk-bad" style="font-size:.7rem">いまひとつ</span>':""}</div>`; };
+    const p=advStat(no), e=effOf(MONS[no-1].el,c.el);
+    return `<div class="tslot filled" data-k="${k}"><span class="tn">${k+1}ばんめ</span>${monSvg(no,56,p.st)}<span>${esc(p.name)}</span><span class="tn">${EL_ICON[MONS[no-1].el]} こうげき${p.atk}・HP${p.mx}</span>${e>1?'<span class="pk-good" style="font-size:.7rem">ばつぐん！</span>':e<1?'<span class="pk-bad" style="font-size:.7rem">いまひとつ</span>':""}</div>`; };
   overlay(`<h3>コース${i+1}　${c.n}</h3>
     <div class="avboss ${s?"":"sil"}" style="--gc:${ELEMS[c.el].body}"><img src="${monSrc(boss,3)}" alt=""><b>${s?"大ボス "+esc(stName(boss,3)):"大ボス ？？？"}</b></div>
     <p style="margin:0;font-size:.85rem;font-weight:700">てきは ${elChip(c.el)} が おおいよ。<br>おすすめ：${good.map(elChip).join(" ")}</p>
@@ -2874,7 +2877,7 @@ function advStart(ci,team){
   const u=U(); advData(u).plays++; persist();
   const c=ADV[ci];
   A={ci, c, i:-1, used:new Set(), combo:0, nq:0, nok:0, ko:0, coins:0, beat:0, lock:true,
-     team:team.map(no=>{ const p=memberOf(no), mx=40+p.lv+(p.st-1)*8+MONS[no-1].rar*3; return Object.assign(p,{mx,hp:mx,ko:false}); }), act:0};
+     team:team.map(no=>{ const p=advStat(no); return Object.assign(p,{hp:p.mx,ko:false}); }), act:0};
   show("advrun"); useField("adv"); advTheme(c);
   $("avCName").textContent=`コース${ci+1} ${c.n}`;
   $("bfFoe").style.opacity=0; setSide("bfMe",A.team[0]); advBars(); advParty(); advPathDraw();
@@ -2925,10 +2928,10 @@ function advSpring(){
 function advMakeFoe(kind){
   const k=A.ci, el=A.c.el, late=A.i>4?1.15:1, kaya=cur===0?ADV_TUNE.kaya:1;
   let no, st, hp, atk;
-  const G=1+0.05*k;                                   // うしろの コースほど ぐんと つよく なる
-  if (kind==="B"){ no=301+el; st=3; hp=190+28*k; atk=14+2.2*k; }
-  else if (kind==="M"){ no=pick(MONS.filter(m=>m.el===el && !m.legend && m.rar>=4)).no; st=3; hp=80+14*k; atk=11+1.8*k; }
-  else { const e=Math.random()<.75?el:rnd(0,9); no=pick(MONS.filter(m=>m.el===e && !m.legend && m.rar<=3)).no; st=k<3?1:k<6?rnd(1,2):rnd(2,3); hp=(26+6*k)*late; atk=(7+1.3*k)*late; }
+  const G=1+0.035*k;                                  // うしろの コースほど つよく なる
+  if (kind==="B"){ no=301+el; st=3; hp=300+30*k; atk=10+1.7*k; }
+  else if (kind==="M"){ no=pick(MONS.filter(m=>m.el===el && !m.legend && m.rar>=4)).no; st=3; hp=110+16*k; atk=10+1.4*k; }
+  else { const e=Math.random()<.75?el:rnd(0,9); no=pick(MONS.filter(m=>m.el===e && !m.legend && m.rar<=3)).no; st=k<3?1:k<6?rnd(1,2):rnd(2,3); hp=(30+7*k)*late; atk=(7+1.1*k)*late; }
   hp=Math.round(hp*G*ADV_TUNE.hp); atk=atk*G*ADV_TUNE.atk*kaya;
   return {kind, no, st, el:MONS[no-1].el, name:stName(no,st), mx:hp, hp, atk, round:0, charge:false};
 }
@@ -2986,18 +2989,25 @@ async function advAnswer(c,btn){
     const guard=f.charge; f.charge=false;
     f.hp=Math.max(0,f.hp-dmg);
     await advAnim("me",{ok:true,dmg,eff,sp,st:me.st,el:MONS[me.no-1].el,ko:f.hp<=0});
-    if (guard && f.hp>0){ bfPop("bf-ban","ガード せいこう！"); SE.sparkle(0,8); await waitMs(900); }
     if (f.hp<=0) return advBeat();
+    if (guard){ bfPop("bf-ban","ガード せいこう！"); SE.sparkle(0,8); await waitMs(900); return advRage(ok,q); }
   } else {
     A.combo=0; sNG(); btn.classList.add("ng"); $("avFb").className="feedback ng";
     $("avFb").innerHTML=`ざんねん… こたえは ${q.pic?picHTML(q.a):fmt(q.a)}`+exHTML(q);
     const big=f.charge; f.charge=false;
     if (await advFoeAtk(big)) return;
+    if (big) return advRage(ok,q);
   }
-  // ボスの こうどう：3ターンごとに ちからを ためる（つぎ まちがえると 大ダメージ）。中ボスは 3ターンごとに こうげき
-  const rage=f.kind==="B" && f.hp<f.mx/2;
-  if (f.kind==="B" && f.round%3===0 && !f.charge){ f.charge=true; bfPop("bf-ban","ちからを ためている…！"); legSE.rumble(.8); await waitMs(1000); }
-  else if (ok && ((f.kind==="M" && f.round%3===0) || (rage && f.round%4===2))){ await waitMs(300); if (await advFoeAtk(false)) return; }
+  // 大ボス：せいかいしても まいかい はんげき。3ターンごとに ちからを ためる（つぎ まちがえると 2.5ばい）
+  // 中ボス：2ターンに 1かい はんげき
+  if (f.kind==="B"){
+    if (f.round%3===0){ f.charge=true; bfPop("bf-ban","ちからを ためている…！"); legSE.rumble(.8); await waitMs(1000); }
+    else if (ok){ await waitMs(250); if (await advFoeAtk(false)) return; }
+  } else if (f.kind==="M" && ok && f.round%2===0){ await waitMs(250); if (await advFoeAtk(false)) return; }
+  advRage(ok,q);
+}
+async function advRage(ok,q){
+  const f=A.foe, rage=f.kind==="B" && f.hp<f.mx/2;
   if (rage && !f.rage){ f.rage=true; bfPop("bf-ban",`${f.name}は おこった！`); $("bfFoe").classList.add("rage"); tone(N(-5),0,.8,"sawtooth",.08,N(-12)); await waitMs(1100); }
   advAfter(ok,q);
 }
@@ -3009,7 +3019,7 @@ function advAfter(ok,q){
 // てきの こうげき。ぜんめつしたら true
 async function advFoeAtk(big){
   const f=A.foe, me=A.team[A.act], eff=effOf(f.el,MONS[me.no-1].el);
-  const dmg=Math.max(1,Math.round(f.atk*eff*(f.rage?1.25:1)*(big?2.2:1)*(.9+Math.random()*.2)));
+  const dmg=Math.max(1,Math.round(f.atk*eff*(f.rage?1.25:1)*(big?2.5:1)*(.9+Math.random()*.2)));
   me.hp=Math.max(0,me.hp-dmg);
   await advAnim("foe",{ok:true,dmg,eff,sp:big,st:f.st,el:f.el,big,ko:me.hp<=0});
   advBars(); advParty();
