@@ -1381,6 +1381,10 @@ const names=()=>({5:(save.names&&save.names[5])||NAME0[5], 3:(save.names&&save.n
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const seenCount=u=>Object.keys(u.seen).length;
 const has=(u,no)=>(u.dex[no]||0)>0;
+// でんせつは モンスターを 50しゅるい あつめたら ガチャに でてくる
+const LEG_NEED=50;
+function kinds(u){ return Object.keys(u.seen||{}).filter(n=>+n<=300).length; }
+function legOpen(u){ return LEGEND_READY && kinds(u)>=LEG_NEED; }
 function addMon(u,no){ const isNew=!u.seen[no]; u.dex[no]=(u.dex[no]||0)+1; u.seen[no]=1; return isNew; }
 function removeMon(u,no){ if (u.dex[no]>0) u.dex[no]--; }
 function coinHTML(n){ return `<i></i>${n}コイン`; }
@@ -1578,12 +1582,16 @@ function drawMachine(){
     <rect x="138" y="194" width="20" height="10" rx="3" fill="var(--ink)"/>`;
 }
 drawMachine();
-$("rates").innerHTML=RATES.map(([r,w])=>`<span class="rar rar${r}">${RAR[r].n} ${w}%</span>`).join("");
-function renderGacha(){ refreshCoins(); $("caps").innerHTML=""; $("tapHint").hidden=true; G_busy=false; updPull(); }
+function renderRates(){
+  const u=U(), open=legOpen(u);
+  $("rates").innerHTML=RATES.filter(([r])=>r<6||open).map(([r,w])=>`<span class="rar rar${r}">${RAR[r].n} ${w}%</span>`).join("")
+    + (LEGEND_READY&&!open?`<span class="rar rar6">👑 でんせつ：あと ${LEG_NEED-kinds(u)}しゅるい あつめると…？</span>`:"");
+}
+function renderGacha(){ renderRates(); refreshCoins(); $("caps").innerHTML=""; $("tapHint").hidden=true; G_busy=false; updPull(); }
 function updPull(){ $("pull1").disabled=G_busy||U().coins<COST; $("pull10").disabled=G_busy||U().coins<COST*10; }
 let G_busy=false;
 function drawOne(min=1){
-  const pool=RATES.filter(([r])=>r>=min), tot=pool.reduce((a,[,w])=>a+w,0);
+  const open=legOpen(U()), pool=RATES.filter(([r])=>r>=min&&(r<6||open)), tot=pool.reduce((a,[,w])=>a+w,0);
   let x=Math.random()*tot, rar=pool[0][0];
   for (const [r,w] of pool){ if ((x-=w)<0){ rar=r; break; } }
   return pick(MONS.filter(m=>m.rar===rar)).no;
@@ -1847,16 +1855,17 @@ function legendReveal(no){
   });
 }
 
-// アプリを ひらいたら「でんせつが めざめた」おしらせ（この スマホで 1かいだけ）
+// モンスターを 50しゅるい あつめたら「でんせつが めざめた」おしらせ（ひとりに 1かいだけ）
 function legendNews(force){
-  if (!LEGEND_READY || (!force && save.legendNews)) return;
-  save.legendNews=1; persist();
+  const u=U();
+  if (!force && (!legOpen(u) || u.legendNews)) return;
+  u.legendNews=1; persist();
   const L=lgLayer(), st={skip:false}; let fin=false;
   const finish=()=>{ if (fin) return; fin=true; L.animate([{opacity:1},{opacity:0}],{duration:400}).onfinish=()=>L.remove(); };
   (async()=>{
     legSE.rumble(2.5);
     const a=lgText(L,"lg-mid","たいへんだ……！","30%"); await lgWait(st,1700);
-    const b=lgText(L,"lg-mid","せかいの どこかで…","40%"); await lgWait(st,1600);
+    const b=lgText(L,"lg-mid",force?"せかいの どこかで…":`モンスターを ${LEG_NEED}しゅるい あつめた きみに…`,"40%"); await lgWait(st,1600);
     a.remove(); b.remove(); legSE.thunder(); lgFlash(L,"#fff",700);
     L.querySelector(".lg-rays").animate([{opacity:0},{opacity:.35}],{duration:800,fill:"forwards"});
     lgText(L,"lg-big","でんせつの モンスター","7%"); lgText(L,"lg-mid","10たいが めざめた！","14%"); legSay("でんせつの モンスター、10たいが めざめた！");
