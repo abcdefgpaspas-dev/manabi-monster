@@ -1193,7 +1193,7 @@ const LEGENDS=[
   ["つきよの こうもり", ["ツキヨバット","ムーンウィング","ヤミヨノハクシャク"]],
   ["せいざの くじゃく", ["ホシクジャク","ギャラクシピーコック","セイザノオウ"]],
 ];
-const LEGEND_READY=false;   // でんせつの 絵が そろったら true（false の あいだは ガチャに 出ない）
+const LEGEND_READY=true;    // でんせつの 絵が そろったら true（false の あいだは ガチャに 出ない）
 if (LEGEND_READY) LEGENDS.forEach(([cn,nm],el)=>{ const c=CRE.length; CRE.push({n:cn,s:"",tier:6,shape:"round",parts:["wings"]});
   MONS.push({no:301+el, el, c, name:nm[0], names:nm, old:"__legend"+el, rar:6, legend:true}); });
 const RAR=[null,{n:"ノーマル",v:"--r1"},{n:"レア",v:"--r2"},{n:"スーパーレア",v:"--r3"},{n:"ウルトラレア",v:"--r4"},{n:"げきレア",v:"--r5"},{n:"でんせつ",v:"--r6"}];
