@@ -426,6 +426,10 @@ button.stk{font-weight:inherit;cursor:pointer}
 /* 音が オフの ときは 目立たせる（小さい子が うっかり おしても 気づけるように） */
 #muteBtn.mutedon{background:#ffe3e3;border-color:#e03131;color:#c92a2a;animation:dng .8s ease-in-out infinite alternate}
 /* ===== ぼうけん ===== */
+.avparty.coop{display:flex;flex-direction:column;gap:4px}
+.cprow{display:flex;gap:4px;align-items:center} .cprow .avm{flex:1;cursor:default} .cprow.ally{opacity:.85}
+.cpn{font-weight:800;font-size:.68rem;width:3.4em;flex:none;overflow:hidden;white-space:nowrap}
+#bfAlly{left:32%;bottom:26%;width:28%;z-index:1} #bfAlly img{animation-name:bobflip} #bfMe{z-index:2}
 .advbtn{background:linear-gradient(100deg,color-mix(in srgb,#8ce99a 40%,var(--card)),color-mix(in srgb,#ffd43b 35%,var(--card)))}
 .tixbtn{background:linear-gradient(90deg,#ffd43b,#fff3bf,#ffd43b);color:#3b2a00;border-color:#e6a700}
 .avinfo{text-align:center;font-weight:700;font-size:.9rem}
@@ -617,6 +621,7 @@ button.stk{font-weight:inherit;cursor:pointer}
 <section id="sAdv" hidden><div class="wrap">
   <div class="topbar"><button class="ghost" id="avBack">← もどる</button><span class="disp">ぼうけんの ちず</span></div>
   <div class="avinfo" id="avInfo"></div>
+  <button class="btn" id="avJoin">🤝 ともだちの へやに はいる<small>きょうりょく ぼうけん</small></button>
   <div class="avlist" id="avList"></div>
   <p class="muted" style="margin:0;font-size:.8rem;text-align:center">もんだいに せいかいで こうげき、まちがえると てきの こうげき。3もん れんぞく せいかいで ひっさつわざ！<br>てきも まいターン こうげきしてくる（まちがえると つよい こうげき）。1ぴきだけ つよくても かてないよ。3たいの ぞくせいを よく かんがえよう！<br>大ボスを たおすと コインと「スーパーレア以上 かくてい チケット」が もらえるよ（チケットは はじめて クリアした とき）</p>
 </div></section>
@@ -2867,8 +2872,10 @@ function advCourse(i){
     <button class="ghost typebtn" id="avType">ぞくせい ひょうを みる</button>
     <button class="btn main" id="avGo" style="width:100%" ${advLeft(u)<=0||team.length<3?"disabled":""}>しゅっぱつ！<small>きょう のこり ${advLeft(u)}かい</small></button>
     ${team.length<3?'<p class="muted" style="margin:0;font-size:.85rem">モンスターが 3たい ひつようだよ。ガチャで あつめよう！</p>':advLeft(u)<=0?'<p class="muted" style="margin:0;font-size:.85rem">きょうは もう おしまい。また あした ちょうせんしよう！</p>':""}
+    <button class="btn" id="avCoop" style="width:100%" ${advLeft(u)<=0||team.length<3?"disabled":""}>🤝 ともだちと いく<small>へやを つくって コードを おしえる</small></button>
     <button class="ghost" id="avClose">やめる</button>`);
   $("avClose").onclick=closeOv;
+  $("avCoop").onclick=()=>{ if (advLeft(U())<=0) return; SE.tap(); closeOv(); coopCreate(i,team); };
   $("avType").onclick=()=>{ showTypeChart(); $("tcClose").onclick=()=>advCourse(i); };
   $("ovPanel").querySelectorAll("#avSlots .tslot").forEach(d=>d.onclick=()=>{ const k=+d.dataset.k;
     openPicker(cur,`${k+1}ばんめに つれていく モンスター`,no=>{ const t=advTeam(), j=t.indexOf(no); if (j>=0) t[j]=t[k]; t[k]=no;
@@ -3048,18 +3055,18 @@ function advPick(){
 }
 // こうげき アニメ（たいせんの 演出を つかう）
 async function advAnim(side,o){
-  const fromId=side==="me"?"bfMe":"bfFoe", toId=side==="me"?"bfFoe":"bfMe", col=ELEMS[o.el].body, big=o.sp&&(o.st===3||o.big);
+  const fromId=side==="me"?"bfMe":side==="ally"?"bfAlly":"bfFoe", toId=side==="foe"?(o.to||"bfMe"):"bfFoe", col=ELEMS[o.el].body, big=o.sp&&(o.st===3||o.big);
   const move=o.sp?MOVES[o.el][Math.max(1,o.st)-1]:MOVES[o.el][0];
   SE.tap(); tone(330,0,.06,"square",.1);
   if (o.sp){ bfCutin(o.big?`${move}（ためこうげき）`:move, side==="foe"); SE.sparkle(0,8); await waitMs(1250); }
   if (big) bfFlash(`radial-gradient(circle,${col}aa,#0008)`);
-  await bfAnim($(fromId),side==="me"?"lunge-me":"lunge-foe",300);
+  await bfAnim($(fromId),side==="foe"?"lunge-foe":"lunge-me",300);
   await bfShot(fromId,toId,col);
   if (big){ bfPillar(toId,col); bfBurst(toId,"#ffe066",26); }
   bfBurst(toId,col,big?40:o.sp?30:18); noise(0,.25,.3,600,1); tone(120,0,.25,"sawtooth",.12,60);
-  bfAnim($(toId),"hit",500); if (o.sp||side==="foe"&&A.foe.kind!=="e") bfAnim($("olField"),"shake",400);
+  bfAnim($(toId),"hit",500); if (o.sp||o.shake||side==="foe"&&A&&A.foe&&A.foe.kind!=="e") bfAnim($("olField"),"shake",400);
   const c=bfCenter(toId); bfPop("bf-num","-"+o.dmg,c.x-30,c.y-50);
-  advBars();
+  if (A) advBars();
   await waitMs(350);
   if (o.eff>1){ bfPop("bf-ban","こうかは ばつぐん！"); [0,4,7,12,16].forEach((k,i)=>tone(N(19+k),i*.05,.12,"square",.06)); await waitMs(900); }
   else if (o.eff<1){ bfPop("bf-ban","いまひとつ…"); tone(300,0,.25,"triangle",.1,200); await waitMs(900); }
@@ -3123,10 +3130,11 @@ function advLose(){
 }
 function advExit(){ A=null; useField("vs"); $("bfFoe").classList.remove("boss","mid","zako","rage"); $("bfFoe").style.opacity=1; }
 $("goAdv").onclick=()=>{ SE.tap(); show("adv"); };
+$("avJoin").onclick=()=>{ SE.tap(); coopJoinUI(); };
 $("avBack").onclick=()=>{ SE.tap(); show("home"); };
 $("avRun").onclick=()=>{
   overlay(`<h3>にげる？</h3><p style="margin:0">ちょうせん かいすうは もどらないよ。</p><button class="btn" id="avRunY" style="width:100%">にげる</button><button class="btn main" id="avRunN" style="width:100%">たたかう！</button>`);
-  $("avRunN").onclick=closeOv; $("avRunY").onclick=()=>{ advExit(); show("adv"); };
+  $("avRunN").onclick=closeOv; $("avRunY").onclick=()=>{ if (C){ coopLeave(); if ($("bfAlly")) $("bfAlly").remove(); } advExit(); show("adv"); };
 };
 // ガチャの チケット（スーパーレア以上 かくてい）
 $("pullT").onclick=()=>pull(1,true);
@@ -3172,6 +3180,317 @@ function advNews(force){
     L.onclick=()=>{};
   })();
   return true;
+}
+
+// ===================== きょうりょく ぼうけん（ともだちと 2人で） =====================
+// しくみ：へやを つくった人（h）が ぼうけんの すすみかたを ぜんぶ けいさんして Firebase に かく。
+// はいった人（g）は それを 見て アニメを うごかし、じぶんの こたえだけ かく。
+// 2人とも じぶんの スマホで じぶんの 学年の もんだいに こたえる。2たい いっしょに こうげき！
+// てきは 2人の どちらかを ねらう（まちがえた 人を ねらいやすい）。
+const COOP_HP=1.7, COOP_ATK=1.15;   // 2人なので てきの HPと こうげきを ふやす
+const COOP_QWAIT=45000;             // こたえを まつ さいだい じかん（すぎたら ミスあつかい）
+let C=null;   // きょうりょくの じょうたい
+
+const cref=sub=>fdb.ref(C.path+(sub?"/"+sub:""));
+const coopRoles=["h","g"];
+const coopTeamOf=no=>{ const p=advStat(no); return {no:p.no, st:p.st, lv:p.lv, name:p.name, atk:p.atk, mx:p.mx}; };
+function coopProfile(team){ return {kid:names()[cur], grade:cur, team:team.map(coopTeamOf)}; }
+
+// ----- へやを つくる（コースを えらんでから） -----
+async function coopCreate(ci,team){
+  const db=fbReady(); if (!db){ toast("インターネットに つながっていないよ"); return; }
+  if (advLeft(U())<=0){ toast("きょうは もう おしまい"); return; }
+  try{
+    let code, path;
+    for (let i=0;i<5;i++){ code=String(rnd(1000,9999)); path="rooms/c"+code; const v=(await withTO(db.ref(path).get())).val(); if (!v || Date.now()-(v.created||0)>3600e3) break; }
+    C={role:"h", path, code, ci, seen:0, q:null, ansR:0};
+    await withTO(cref().set({created:Date.now(), kind:"coop", state:"wait", ci, h:coopProfile(team)}));
+    cref().onDisconnect().remove();
+    overlay(`<h3>🤝 きょうりょく ぼうけん</h3><p style="margin:0">コース${ci+1}　${ADV[ci].n}</p><div class="olcode">${code}</div>
+      <p style="margin:0">ともだちの スマホで「ともだちの へやに はいる」を おして この コードを いれてね</p><p class="muted" style="margin:0">まっています…</p>
+      <button class="ghost" id="cpCancel">やめる</button>`);
+    $("cpCancel").onclick=()=>{ coopLeave(); closeOv(); };
+    cref().on("value",s=>coopOnRoom(s.val()));
+  }catch(e){ toast(netErr(e)); C=null; }
+}
+// ----- へやに はいる -----
+function coopJoinUI(){
+  if (!fbReady()){ toast("インターネットに つながっていないよ"); return; }
+  const team=advTeam();
+  overlay(`<h3>🤝 ともだちの へやに はいる</h3>
+    <p class="muted" style="margin:0;font-size:.85rem">つれていく 3たい（タップで かえる）</p>
+    <div class="teamrow" id="cpSlots" style="width:100%">${team.map((no,k)=>{ const p=advStat(no); return `<div class="tslot filled" data-k="${k}"><span class="tn">${k+1}ばんめ</span>${monSvg(no,56,p.st)}<span>${esc(p.name)}</span><span class="tn">${EL_ICON[MONS[no-1].el]} こうげき${p.atk}</span></div>`; }).join("")}</div>
+    <div class="joinrow" style="width:100%"><input id="cpCode" class="nameinput" inputmode="numeric" maxlength="4" placeholder="4けたの コード"><button class="btn main" id="cpJoin">はいる</button></div>
+    <div class="feedback ng" id="cpMsg"></div>
+    <p class="muted" style="margin:0;font-size:.8rem">きょうの のこり ${advLeft(U())}かい（はいると 1かい つかうよ）</p>
+    <button class="ghost" id="cpClose">やめる</button>`);
+  $("cpClose").onclick=closeOv;
+  $("ovPanel").querySelectorAll("#cpSlots .tslot").forEach(d=>d.onclick=()=>{ const k=+d.dataset.k;
+    openPicker(cur,`${k+1}ばんめに つれていく モンスター`,no=>{ const t=advTeam(), j=t.indexOf(no); if (j>=0) t[j]=t[k]; t[k]=no; save.advTeam=save.advTeam||{}; save.advTeam[cur]=t; persist(); coopJoinUI(); }); });
+  $("cpJoin").onclick=async()=>{
+    const code=$("cpCode").value.replace(/\D/g,"");
+    if (code.length!==4){ $("cpMsg").textContent="4けたの コードを いれてね"; return; }
+    if (advLeft(U())<=0){ $("cpMsg").textContent="きょうは もう おしまい。また あした！"; return; }
+    if (team.length<3){ $("cpMsg").textContent="モンスターが 3たい ひつようだよ"; return; }
+    C={role:"g", path:"rooms/c"+code, code, seen:0, q:null, ansR:0};
+    try{
+      const me=coopProfile(team);
+      const res=await withTO(cref().transaction(r=>{ if (!r || r.kind!=="coop" || r.state!=="wait") return; r.g=me; r.state="run"; return r; }));
+      if (!res || !res.committed){ C=null; $("cpMsg").textContent="その へやは みつからないよ"; return; }
+      cref().onDisconnect().update({gOff:true});
+      cref().on("value",s=>coopOnRoom(s.val()));
+    }catch(e){ C=null; $("cpMsg").textContent=netErr(e); }
+  };
+}
+function coopLeave(){
+  if (!C) return; const c=C; C=null; clearInterval(c.wd); if (c.role==="h") H=null;
+  try{ fdb.ref(c.path).off(); fdb.ref(c.path).onDisconnect().cancel();
+    if (c.role==="h" && (!c.r || c.r.state==="wait")) fdb.ref(c.path).remove();
+    else if (!c.ended) fdb.ref(c.path).update({[c.role+"Off"]:true}); }catch(e){}
+}
+
+// ===== みんな：へやの へんかを うけとる =====
+function coopOnRoom(r){
+  if (!C) return;
+  if (!r){ if (C.started && !C.ended){ coopEnd("gone"); } return; }
+  C.r=r;
+  if (r.state==="wait") return;
+  if (!C.started){
+    C.started=true; closeOv();
+    advData(U()).plays++; persist();                        // 1かい つかう
+    if (C.role==="h"){ cref().onDisconnect().cancel(); cref().onDisconnect().update({hOff:true}); }
+    coopStartView(r);
+    if (C.role==="h") hostStart(r);
+  }
+  const other=C.role==="h"?"g":"h";
+  if (r[other+"Off"] && !C.ended){
+    if (C.role==="g"){ coopEnd("gone"); return; }           // へやの 人が いなくなった
+    if (!C.toldOff){ C.toldOff=true; toast("ともだちが いなくなった… ひとりで がんばろう！"); }
+  }
+  if (C.role==="h") hostCheck(r);
+  // あたらしい できごとを じゅんばんに アニメ
+  const log=r.log||{}, keys=Object.keys(log).map(Number).filter(n=>n>C.seen).sort((a,b)=>a-b);
+  keys.forEach(n=>{ C.seen=n; const ev=log[n]; C.queue=(C.queue||Promise.resolve()).then(()=>coopPlay(ev)).catch(()=>{}).then(()=>{ if (C) C.played=n; }); });
+  C.queue=(C.queue||Promise.resolve()).then(()=>coopAfter()).catch(()=>{});
+}
+function coopStartView(r){
+  const c=ADV[r.ci];
+  A=null; show("advrun"); useField("adv"); advTheme(c);
+  $("avCName").textContent=`🤝 コース${r.ci+1} ${c.n}`;
+  if (!$("bfAlly")){ const d=document.createElement("div"); d.className="bf-mon"; d.id="bfAlly"; d.innerHTML='<img alt="ともだちの モンスター">'; $("olField").appendChild(d); }
+  $("bfFoe").style.opacity=0; $("avQ").style.display="none";
+  $("avTurn").className="turn"; $("avTurn").innerHTML="<span>しゅっぱつ！</span><span>ともだちと いっしょ</span>";
+  $("avPath").innerHTML="";
+}
+const meR=()=>C.role, allyR=()=>C.role==="h"?"g":"h";
+const sideOf=role=>role===meR()?"me":"ally";
+function coopMem(s,role,k){ const p=C.r[role].team[k==null?s.act[role]:k], t=s.T[role][k==null?s.act[role]:k]; return Object.assign({},p,t); }
+// ばめんを いまの じょうたいに そろえる
+function coopDraw(){
+  const s=C.r.s; if (!s) return;
+  $("avPath").innerHTML=ADV_PATH.map((t,k)=>`<i class="${k<s.i?"done":k===s.i?"now":""} ${t}">${ADV_IC[t]}</i>`).join('<b></b>');
+  const me=coopMem(s,meR()), al=coopMem(s,allyR());
+  setSide("bfMe",me); $("bfMe").style.opacity=me.ko?0:1;
+  const ae=$("bfAlly"); ae.querySelector("img").src=monSrc(al.no,al.st); ae.className="bf-mon st"+al.st; ae.style.opacity=al.ko?0:1;
+  $("olN1").innerHTML=`${esc(me.name)} ${EL_ICON[MONS[me.no-1].el]} ${Math.max(0,me.hp)}/${me.mx}`; advBar("olH1",me.hp,me.mx);
+  if (s.foe){ const f=s.foe; $("olN2").innerHTML=`${f.kind==="B"?'<span class="bossb">大ボス</span>':f.kind==="M"?'<span class="bossb mid">中ボス</span>':""}${esc(f.name)} ${EL_ICON[f.el]}`; advBar("olH2",f.hp,f.mx); }
+  const row=role=>C.r[role].team.map((p,k)=>{ const t=s.T[role][k]; return `<div class="avm ${k===s.act[role]?"on":""} ${t.ko?"ko":""}">${monSvg(p.no,32,p.st)}<span><b>${esc(p.name)}</b><span class="mbar"><i style="width:${Math.max(0,t.hp)/p.mx*100}%"></i></span></span></div>`; }).join("");
+  $("avParty").innerHTML=`<div class="cprow"><span class="cpn" style="color:var(--p${C.r[meR()].grade})">${esc(C.r[meR()].kid)}</span>${row(meR())}</div><div class="cprow ally"><span class="cpn" style="color:var(--p${C.r[allyR()].grade})">${esc(C.r[allyR()].kid)}</span>${row(allyR())}</div>`;
+  $("avParty").className="avparty coop";
+}
+// できごと 1こぶんの アニメ
+async function coopPlay(ev){
+  if (!C || !ev) return;
+  const s=C.r.s;
+  for (const e of ev){
+    if (!C) return;
+    if (e.t==="node"){
+      C.foeShown=null; $("avQ").style.display="none";
+      $("avPath").innerHTML=ADV_PATH.map((t,k)=>`<i class="${k<e.i?"done":k===e.i?"now":""} ${t}">${ADV_IC[t]}</i>`).join('<b></b>');
+      if (e.type==="t"){ SE.open(); setTimeout(()=>SE.coin(),200); $("avTurn").className="turn"; $("avTurn").innerHTML=`<span>🎁 たからばこ！ +${e.coins}コイン</span><span>クリアで もらえる</span>`; await waitMs(2200); }
+      else if (e.type==="h"){ SE.sparkle(0,12); $("avTurn").className="turn"; $("avTurn").innerHTML="<span>⛲ かいふくの いずみ</span><span>HPが すこし もどった</span>"; await waitMs(2200); }
+      else {
+        const f=e.foe;
+        if (f.kind==="B") await advBossIntro(f);
+        setSide("bfFoe",f); $("bfFoe").classList.add(f.kind==="B"?"boss":f.kind==="M"?"mid":"zako");
+        $("olN2").innerHTML=`${f.kind==="B"?'<span class="bossb">大ボス</span>':f.kind==="M"?'<span class="bossb mid">中ボス</span>':""}${esc(f.name)} ${EL_ICON[f.el]}`; advBar("olH2",f.hp,f.mx);
+        $("bfFoe").animate([{transform:"translateX(60%)",opacity:0},{transform:"none",opacity:1}],{duration:500,easing:"ease-out"});
+        if (f.kind==="M"){ bfPop("bf-ban","中ボスが あらわれた！"); legSE.rumble(1); } else if (f.kind==="e"){ bfPop("bf-ban",`${f.name}が あらわれた！`); tone(N(7),0,.1,"square",.08); }
+        await waitMs(f.kind==="B"?500:1000);
+      }
+      coopDraw();
+    } else if (e.t==="atk"){
+      const sd=sideOf(e.who);
+      await advAnim(sd,{ok:true,dmg:e.dmg,eff:e.eff,sp:e.sp,st:e.st,el:e.el,ko:e.ko,shake:e.sp});
+      advBar("olH2",e.foeHp,e.mx);
+    } else if (e.t==="miss"){
+      const id=sideOf(e.who)==="me"?"bfMe":"bfAlly"; await bfAnim($(id),"lunge-me",300); bfAnim($("bfFoe"),"dodge",500); bfPop("bf-ban",sideOf(e.who)==="me"?"ミス！":"ともだちが ミス！"); await waitMs(600);
+    } else if (e.t==="foe"){
+      const to=sideOf(e.to)==="me"?"bfMe":"bfAlly";
+      await advAnim("foe",{ok:true,dmg:e.dmg,eff:e.eff,sp:e.mul>=2.5,big:e.mul>=2.5,st:e.st,el:e.el,ko:e.ko,to,shake:true});
+      if (to==="bfMe"){ const me=coopMem(s,meR(),e.k); advBar("olH1",e.hp,me.mx); $("olN1").innerHTML=`${esc(me.name)} ${EL_ICON[MONS[me.no-1].el]} ${Math.max(0,e.hp)}/${me.mx}`; }
+    } else if (e.t==="guard"){ bfPop("bf-ban",sideOf(e.who)==="me"?"ガード せいこう！":"ともだちが ガード！"); SE.sparkle(0,8); await waitMs(900); }
+    else if (e.t==="charge"){ bfPop("bf-ban","ちからを ためている…！"); legSE.rumble(.8); await waitMs(1000); }
+    else if (e.t==="rage"){ bfPop("bf-ban",`${e.name}は おこった！`); $("bfFoe").classList.add("rage"); tone(N(-5),0,.8,"sawtooth",.08,N(-12)); await waitMs(1100); }
+    else if (e.t==="swap"){ coopDraw(); const id=sideOf(e.who)==="me"?"bfMe":"bfAlly";
+      $(id).animate([{transform:"scale(.2) translateY(-40px)",opacity:0},{transform:"scale(1.15)",opacity:1},{transform:"scale(1)"}],{duration:500,easing:"cubic-bezier(.3,1.6,.5,1)"});
+      bfPop("bf-ban",`いけっ！ ${e.name}`); SE.fan(2); await waitMs(900); }
+    else if (e.t==="out"){ bfPop("bf-ban",sideOf(e.who)==="me"?"ぜんいん たおれた…":"ともだちの なかまが ぜんいん たおれた！"); await waitMs(1200); }
+    else if (e.t==="beat"){ $("bfFoe").classList.remove("boss","mid","zako","rage");
+      if (e.kind==="M"){ legSE.fanfare(); bfPop("bf-ban","中ボスを たおした！"); await waitMs(1600); } else if (e.kind==="e"){ SE.win(); await waitMs(700); } }
+  }
+}
+// アニメが おわったら つぎに すること
+function coopAfter(){
+  if (!C || !C.r || !C.r.s) return;
+  if ((C.played||0)<C.seen) return;                 // まだ アニメの とちゅう（あとで もういちど よばれる）
+  const r=C.r, s=r.s;
+  coopDraw();
+  if (s.phase==="clear") return coopEnd("clear");
+  if (s.phase==="lose") return coopEnd("lose");
+  if (s.phase==="pick" && s.pick===meR()){ if (C.pickR!==s.round){ C.pickR=s.round; coopPick(); } return; }
+  if (s.phase==="pick"){ $("avQ").style.display="none"; $("avTurn").className="turn wait"; $("avTurn").innerHTML="<span>ともだちが つぎの モンスターを えらんでいるよ…</span>"; return; }
+  if (s.phase==="q"){
+    const out=s.T[meR()].every(t=>t.ko);
+    if (out){ $("avQ").style.display="none"; $("avTurn").className="turn wait"; $("avTurn").innerHTML="<span>なかまが ぜんいん たおれた…</span><span>ともだちを おうえんしよう！</span>"; return; }
+    if (C.ansR===s.round){ coopWaitBar(); return; }
+    if (C.qR!==s.round){ C.qR=s.round; coopQ(); }
+  }
+}
+function coopWaitBar(){ $("avTurn").className="turn wait"; $("avTurn").innerHTML="<span>ともだちの こたえを まっているよ…</span><span>🤝</span>"; }
+function coopQ(){
+  const s=C.r.s, f=s.foe;
+  C.q=Math.random()<0.5 ? q2(cur,C.used||(C.used=new Set())) : gen(cur); C.t0=Date.now(); C.lock=false;
+  $("avQ").style.display="contents";
+  const cb=(s.combo&&s.combo[meR()])||0;
+  $("avTurn").className="turn p"+cur+(f&&f.charge?" danger":"");
+  $("avTurn").innerHTML=f&&f.charge?`<span>⚠ ${esc(f.name)}が ちからを ためている！</span><span>せいかいで ふせげ！</span>`:`<span>こたえて こうげき！</span><span>ひっさつまで ${"●".repeat(cb)}${"○".repeat(3-cb)}</span>`;
+  renderQ(C.q, AIDS, coopAnswer);
+}
+function coopAnswer(c,btn){
+  if (!C || C.lock) return; C.lock=true;
+  const q=C.q, u=U(), ok=String(c)===String(q.a), fast=(Date.now()-C.t0)/1000<8, s=C.r.s;
+  markChoices("avChoices",q); kanjiBook(cur,q,ok); if (u.pal) palGain(u.pal,ok,fast,!!q.kanji); persist();
+  if (ok){ sOK(); $("avFb").className="feedback ok"; $("avFb").textContent="せいかい！ こうげき！"; }
+  else { sNG(); btn.classList.add("ng"); $("avFb").className="feedback ng"; $("avFb").innerHTML=`ざんねん… こたえは ${q.pic?picHTML(q.a):fmt(q.a)}`+exHTML(q); }
+  C.ansR=s.round;
+  cref("ans/"+meR()).set({r:s.round, ok, fast}).catch(()=>{});
+  setTimeout(()=>{ if (C && C.r && C.r.s && C.r.s.round===s.round) coopWaitBar(); },900);
+}
+function coopPick(){
+  const s=C.r.s, f=s.foe, role=meR();
+  const rows=C.r[role].team.map((x,i)=>({x,t:s.T[role][i],i})).filter(o=>!o.t.ko).map(({x,t,i})=>{ const el=MONS[x.no-1].el, atk=effOf(el,f.el), def=effOf(f.el,el);
+    return `<button class="pkrow" data-i="${i}">${monSvg(x.no,56,x.st)}<span class="pkinfo"><b>${esc(x.name)}</b><span class="tn">${EL_ICON[el]} HP ${t.hp}/${x.mx} ・ こうげき${x.atk}</span>${atk>1?'<span class="pk-good">こうかは ばつぐん！</span>':atk<1?'<span class="pk-bad">いまひとつ…</span>':'<span class="pk-mid">ふつう</span>'}${def>1?'<span class="pk-bad" style="font-size:.72rem">てきの こうげきに よわい</span>':""}</span></button>`; }).join("");
+  overlay(`<h3>つぎの モンスターを えらぼう！</h3><div class="pkfoe">てき：${monSvg(f.no,48,f.st)}<b>${esc(f.name)}</b> ${elChip(f.el)}</div><div class="pklist">${rows}</div>`);
+  $("ovPanel").querySelectorAll(".pkrow").forEach(b=>b.onclick=()=>{ SE.tap(); closeOv(); cref("ans/"+role).set({r:s.round, pick:+b.dataset.i}).catch(()=>{}); });
+}
+// おわり（クリア／ぜんめつ／ともだちが いなくなった）
+function coopEnd(kind){
+  if (!C || C.ended) return; C.ended=true;
+  const u=U(), d=advData(u), r=C.r, s=r&&r.s, ci=r?r.ci:0, me=C.role, path=C.path;
+  clearInterval(C.wd);
+  const fin=()=>{ coopLeave(); if ($("bfAlly")) $("bfAlly").remove(); advExit(); show("adv"); };
+  if (kind==="clear"){
+    const first=!d.clr[ci], st=s.st[me], acc=st.nq?st.nok/st.nq:1, stars=1+(st.ko===0?1:0)+(acc>=.85?1:0), last=ci===ADV.length-1;
+    const coins=s.coins+12+3*ci, tix=first?(last?3:1):0;
+    d.clr[ci]=Math.max(d.clr[ci]||0,stars); u.coins+=coins; u.tix=(u.tix||0)+tix; if (first&&last) u.advHero=1; persist();
+    const L=lgLayer(); lgFlash(L,"#fff",800); legSE.fanfare(); lgBurst(L,70,["#ffd43b","#fff","#ff8787","#74c0fc","#8ce99a"]);
+    L.querySelector(".lg-rays").animate([{opacity:0},{opacity:.4}],{duration:800,fill:"forwards"});
+    lgText(L,"lg-big","大ボス げきは！！","8%"); lgText(L,"lg-mid",`🤝 ${r.h.kid} と ${r.g.kid} で クリア！`,"17%"); legSay("やったー！ ふたりで 大ボスを たおした！");
+    const sd=document.createElement("div"); sd.className="lg-stars3"; sd.style.top="25%"; sd.innerHTML=[0,1,2].map(k=>`<span class="${k<stars?"on":""}">${k<stars?"★":"☆"}</span>`).join(""); L.appendChild(sd);
+    const box=document.createElement("div"); box.className="lg-rw"; box.innerHTML=`<div>🪙 コイン +${coins}</div>${tix?`<div class="tk">🎫 スーパーレア以上 かくてい チケット ×${tix}</div>`:""}<div class="sm">せいかいりつ ${Math.round(acc*100)}%</div>`; L.appendChild(box);
+    const b=document.createElement("button"); b.className="lg-btn"; b.textContent="ちずに もどる"; L.appendChild(b);
+    b.onclick=e=>{ e.stopPropagation(); SE.tap(); L.remove(); fin(); };
+    if (me==="h") setTimeout(()=>{ try{ fdb.ref(path).remove(); }catch(e){} },8000);
+    return;
+  }
+  const coins=kind==="lose"&&s?s.beat:0; if (coins){ u.coins+=coins; persist(); }
+  SE.ng();
+  overlay(kind==="gone"?`<h2>ともだちと はぐれた…</h2><p style="margin:0">つうしんが きれたみたい。</p><button class="btn main" id="cpOk" style="width:100%">ちずに もどる</button>`
+    :`<h2>ぜんめつ…</h2><p style="margin:0;font-weight:800">${s&&s.foe?esc(s.foe.name)+"に ":""}やられて にげかえった…</p>${s&&s.foe&&s.foe.kind==="B"?`<p style="margin:0;font-weight:800;color:var(--bad)">大ボスの HP のこり ${Math.round(s.foe.hp/s.foe.mx*100)}%！</p>`:""}${coins?`<p style="margin:0">+${coins}コイン</p>`:""}<p class="muted" style="margin:0;font-size:.85rem">ふたりで ぞくせいを わけて つれていくと つよいよ！</p><button class="btn main" id="cpOk" style="width:100%">ちずに もどる</button>`);
+  $("cpOk").onclick=()=>{ SE.tap(); fin(); };
+}
+
+// ===== へやの 人（h）だけ：ぼうけんを すすめる =====
+let H=null;
+function hostStart(r){
+  const mk=role=>r[role].team.map(p=>({hp:p.mx, ko:false}));
+  H={ci:r.ci, c:ADV[r.ci], s:{i:-1, foe:null, T:{h:mk("h"), g:mk("g")}, act:{h:0,g:0}, round:0, phase:"go", combo:{h:0,g:0}, coins:0, beat:0,
+     st:{h:{nq:0,nok:0,ko:0}, g:{nq:0,nok:0,ko:0}}}, seq:0, log:{}, busy:false};
+  C.wd=setInterval(hostTick,1000);
+  hostNext();
+}
+// できごとは 番号つきで のこす（とびとびに とどいても じゅんばんに アニメできる）。ふるい ものは けす
+function hostWrite(ev){ H.seq++; H.log[H.seq]=ev; delete H.log[H.seq-20]; return cref().update({s:H.s, log:H.log}).catch(()=>{}); }
+const hOut=role=>H.s.T[role].every(t=>t.ko) || (role==="g" && C.r && C.r.gOff);
+function hostNext(){
+  const s=H.s; s.i++; s.foe=null;
+  if (s.i>=ADV_PATH.length){ s.phase="clear"; hostWrite([]); return; }
+  const t=ADV_PATH[s.i];
+  if (t==="t"){ const n=rnd(3,6)+Math.floor(H.ci/2); s.coins+=n; s.phase="event"; hostWrite([{t:"node",i:s.i,type:"t",coins:n}]); setTimeout(hostNext,3000); return; }
+  if (t==="h"){ coopRoles.forEach(role=>s.T[role].forEach((x,k)=>{ if (!x.ko){ const mx=C.r[role].team[k].mx; x.hp=Math.min(mx,x.hp+Math.round(mx*.4)); } })); s.phase="event"; hostWrite([{t:"node",i:s.i,type:"h"}]); setTimeout(hostNext,3000); return; }
+  // たたかい：ひとりの ときと おなじ てきを 2人ぶん つよく する
+  const saveA=A; A={ci:H.ci, c:H.c, i:s.i}; const f=advMakeFoe(t); A=saveA;
+  f.hp=f.mx=Math.round(f.mx*COOP_HP); f.atk=f.atk*COOP_ATK/(cur===0?ADV_TUNE.kaya:1);
+  s.foe=f; s.phase="q"; s.round++; s.qAt=Date.now();
+  hostWrite([{t:"node",i:s.i,type:t,foe:f}]);
+}
+function hostCheck(r){
+  if (!H || H.busy) return; const s=H.s, a=r.ans||{};
+  if (s.phase==="q"){
+    const need=coopRoles.filter(role=>!hOut(role));
+    if (need.every(role=>a[role] && a[role].r===s.round && a[role].ok!=null)) hostResolve(a);
+  } else if (s.phase==="pick"){
+    const p=a[s.pick]; if (p && p.r===s.round && p.pick!=null) hostPicked(s.pick,p.pick);
+  }
+}
+function hostTick(){
+  if (!H || !C || H.busy || !C.r) return; const s=H.s;
+  if (s.phase==="q" && Date.now()-s.qAt>COOP_QWAIT){ const a=Object.assign({},C.r.ans||{}); coopRoles.forEach(role=>{ if (!a[role]||a[role].r!==s.round||a[role].ok==null) a[role]={r:s.round,ok:false,fast:false}; }); hostResolve(a); }
+  else if (s.phase==="pick" && Date.now()-s.qAt>25000){ const role=s.pick, k=s.T[role].findIndex(t=>!t.ko); hostPicked(role,k); }
+  else hostCheck(C.r);
+}
+function hostResolve(a){
+  H.busy=true; const s=H.s, f=s.foe, ev=[], ch=f.charge; f.charge=false; f.round=(f.round||0)+1;
+  const res={};
+  // ① 2人の こうげき
+  for (const role of coopRoles){
+    if (hOut(role)) continue;
+    const ans=a[role]||{ok:false}, k=s.act[role], p=C.r[role].team[k];
+    res[role]=ans.ok; s.st[role].nq++;
+    if (f.hp<=0) continue;
+    if (ans.ok){ s.st[role].nok++; s.combo[role]++; const sp=s.combo[role]>=3; if (sp) s.combo[role]=0;
+      const eff=effOf(MONS[p.no-1].el,f.el), dmg=Math.max(1,Math.round((p.atk+(ans.fast?3:0))*eff*(sp?2:1)*(.9+Math.random()*.2)));
+      f.hp=Math.max(0,f.hp-dmg); ev.push({t:"atk",who:role,dmg,eff,sp,st:p.st,el:MONS[p.no-1].el,ko:f.hp<=0,foeHp:f.hp,mx:f.mx}); }
+    else { s.combo[role]=0; ev.push({t:"miss",who:role}); }
+  }
+  if (f.hp<=0){ ev.push({t:"beat",kind:f.kind}); s.beat++; s.phase="go"; hostWrite(ev); setTimeout(()=>{ H.busy=false; hostNext(); },1500); return; }
+  // ② てきの ばん
+  const alive=coopRoles.filter(role=>!hOut(role)), wrong=alive.filter(role=>res[role]===false);
+  const hit=(role,mul)=>{ const k=s.act[role], p=C.r[role].team[k], t=s.T[role][k], eff=effOf(f.el,MONS[p.no-1].el);
+    const dmg=Math.max(1,Math.round(f.atk*eff*(f.rage?1.25:1)*mul*(C.r[role].grade===0?ADV_TUNE.kaya:1)*(.9+Math.random()*.2)));
+    t.hp=Math.max(0,t.hp-dmg); if (t.hp<=0){ t.ko=true; s.st[role].ko++; }
+    ev.push({t:"foe",to:role,k,dmg,eff,mul,st:f.st,el:f.el,ko:t.ko,hp:t.hp}); };
+  if (ch){ alive.forEach(role=>{ if (res[role]) ev.push({t:"guard",who:role}); else hit(role,2.5); }); }
+  else if (f.kind==="B" && f.round%3===2){ f.charge=true; ev.push({t:"charge"}); }
+  else if (alive.length){ const tg=wrong.length?pick(wrong):pick(alive); hit(tg,res[tg]?1:1.5); }
+  if (f.kind==="B" && f.hp<f.mx/2 && !f.rage){ f.rage=true; ev.push({t:"rage",name:f.name}); }
+  // たおれた なかま
+  const downs=coopRoles.filter(role=>{ const t=s.T[role][s.act[role]]; return t.ko && !s.T[role].every(x=>x.ko); });
+  coopRoles.forEach(role=>{ if (s.T[role].every(x=>x.ko) && !s["out_"+role]){ s["out_"+role]=1; ev.push({t:"out",who:role}); } });
+  if (coopRoles.every(role=>s.T[role].every(x=>x.ko))){ s.phase="lose"; }
+  else if (downs.length){ s.phase="pick"; s.pick=downs[0]; s.round++; s.qAt=Date.now(); s.downs=downs.slice(1); }
+  else { s.phase="q"; s.round++; s.qAt=Date.now(); }
+  hostWrite(ev).then(()=>{ H.busy=false; });
+}
+function hostPicked(role,k){
+  if (H.busy) return; const s=H.s; if (k<0 || s.T[role][k].ko) k=s.T[role].findIndex(t=>!t.ko);
+  H.busy=true; s.act[role]=k; const ev=[{t:"swap",who:role,k,name:C.r[role].team[k].name}];
+  const more=(s.downs||[]).filter(x=>s.T[x][s.act[x]].ko);
+  if (more.length){ s.pick=more[0]; s.downs=more.slice(1); }
+  else { s.phase="q"; s.pick=null; }
+  s.round++; s.qAt=Date.now();
+  hostWrite(ev).then(()=>{ H.busy=false; });
 }
 
 show("title");
