@@ -1382,9 +1382,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const seenCount=u=>Object.keys(u.seen).length;
 const has=(u,no)=>(u.dex[no]||0)>0;
 // でんせつは モンスターを 50しゅるい あつめたら ガチャに でてくる
-const LEG_NEED=50;
+const LEG_NEED_BY={5:50,3:50,0:30};   // がくねんごとの ひつような しゅるい（かやは 30）
+const legNeed=()=>LEG_NEED_BY[cur]??50;
 function kinds(u){ return Object.keys(u.seen||{}).filter(n=>+n<=300).length; }
-function legOpen(u){ return LEGEND_READY && kinds(u)>=LEG_NEED; }
+function legOpen(u){ return LEGEND_READY && kinds(u)>=legNeed(); }
 function addMon(u,no){ const isNew=!u.seen[no]; u.dex[no]=(u.dex[no]||0)+1; u.seen[no]=1; return isNew; }
 function removeMon(u,no){ if (u.dex[no]>0) u.dex[no]--; }
 function coinHTML(n){ return `<i></i>${n}コイン`; }
@@ -1585,7 +1586,7 @@ drawMachine();
 function renderRates(){
   const u=U(), open=legOpen(u);
   $("rates").innerHTML=RATES.filter(([r])=>r<6||open).map(([r,w])=>`<span class="rar rar${r}">${RAR[r].n} ${w}%</span>`).join("")
-    + (LEGEND_READY&&!open?`<span class="rar rar6">👑 でんせつ：あと ${LEG_NEED-kinds(u)}しゅるい あつめると…？</span>`:"");
+    + (LEGEND_READY&&!open?`<span class="rar rar6">👑 でんせつ：あと ${legNeed()-kinds(u)}しゅるい あつめると…？</span>`:"");
 }
 function renderGacha(){ renderRates(); refreshCoins(); $("caps").innerHTML=""; $("tapHint").hidden=true; G_busy=false; updPull(); }
 function updPull(){ $("pull1").disabled=G_busy||U().coins<COST; $("pull10").disabled=G_busy||U().coins<COST*10; }
@@ -1865,7 +1866,7 @@ function legendNews(force){
   (async()=>{
     legSE.rumble(2.5);
     const a=lgText(L,"lg-mid","たいへんだ……！","30%"); await lgWait(st,1700);
-    const b=lgText(L,"lg-mid",force?"せかいの どこかで…":`モンスターを ${LEG_NEED}しゅるい あつめた きみに…`,"40%"); await lgWait(st,1600);
+    const b=lgText(L,"lg-mid",force?"せかいの どこかで…":`モンスターを ${legNeed()}しゅるい あつめた きみに…`,"40%"); await lgWait(st,1600);
     a.remove(); b.remove(); legSE.thunder(); lgFlash(L,"#fff",700);
     L.querySelector(".lg-rays").animate([{opacity:0},{opacity:.35}],{duration:800,fill:"forwards"});
     lgText(L,"lg-big","でんせつの モンスター","7%"); lgText(L,"lg-mid","10たいが めざめた！","14%"); legSay("でんせつの モンスター、10たいが めざめた！");
